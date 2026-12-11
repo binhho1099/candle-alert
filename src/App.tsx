@@ -10,10 +10,11 @@ import { playAlertSound } from './lib/alertAudio';
 import { CandleScheduler } from './lib/candleScheduler';
 import { buildAllBoundaries, getLocalTimeZone } from './lib/candleTime';
 import {
+  closeApp,
   fetchClockDiagnostics,
-  hideToTray,
   isTauriRuntime,
   loadAppSettings,
+  minimizeWidget,
   resizeWidgetWindow,
   saveAppSettings,
   subscribeTauriEvents,
@@ -187,7 +188,7 @@ export function App() {
     } else if (settings.debugMode) {
       resizeWidgetWindow(232, 268).catch(() => {});
     } else {
-      resizeWidgetWindow(204, 118).catch(() => {});
+      resizeWidgetWindow(224, 118).catch(() => {});
     }
   }, [showSettings, settings.debugMode]);
 
@@ -223,10 +224,17 @@ export function App() {
   }
 
   /**
-   * Hides the floating widget to the Ubuntu system tray.
+   * Minimizes the floating widget to the OS Dock/Taskbar.
    */
-  function closeToTray(): void {
-    hideToTray().catch(() => {});
+  function minimizeWindow(): void {
+    minimizeWidget().catch(() => {});
+  }
+
+  /**
+   * Closes and exits the application.
+   */
+  function exitApp(): void {
+    closeApp().catch(() => {});
   }
 
   /**
@@ -260,7 +268,8 @@ export function App() {
           activeAlert={activeAlert}
           onDismissAlert={dismissAlert}
           onOpenSettings={() => setShowSettings(true)}
-          onHideWidget={closeToTray}
+          onMinimizeWidget={minimizeWindow}
+          onCloseApp={exitApp}
           onToggleTheme={toggleTheme}
         />
       )}

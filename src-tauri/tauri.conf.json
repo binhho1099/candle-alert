@@ -14,15 +14,15 @@
       {
         "label": "main",
         "title": "Candle Alert",
-        "width": 204,
+        "width": 224,
         "height": 118,
-        "minWidth": 176,
+        "minWidth": 196,
         "minHeight": 96,
         "resizable": true,
         "decorations": false,
         "transparent": true,
         "alwaysOnTop": true,
-        "skipTaskbar": true,
+        "skipTaskbar": false,
         "visible": true
       }
     ],

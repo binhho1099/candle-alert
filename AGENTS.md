@@ -120,8 +120,10 @@ candle-alert/
 4. **Dual-theme styling (Dark & Light):**
    - Theme is controlled via `data-theme={settings.theme}` on `.app-root` in `src/App.tsx`.
    - Never hardcode dark-only colors in `src/styles.css`; always use CSS variables defined in both `:root` (dark) and `.app-root[data-theme='light']`.
-5. **Close hides to tray:**
-   - Clicking close/hide hides the window to the System Tray (`WindowEvent::CloseRequested` calls `api.prevent_close(); window.hide()`). Full exit happens via Tray → **Quit**.
+5. **Standard desktop window lifecycle:**
+   - `"skipTaskbar": false` so the widget appears on the OS Dock/Taskbar and in `Alt+Tab`.
+   - Header `–` calls `minimize_widget` (normal minimize to Dock/Taskbar, alerts continue running in Rust).
+   - Header `✕` (or OS window close) exits the application cleanly via `quit_app` / normal close. System Tray also remains available for quick `Show Widget`, `Settings`, `Pause/Resume`, and `Quit`.
 6. **Code quality conventions:**
    - Do not use optional chaining for direct function invocation (`callback?.()`); use explicit checks (`if (callback) callback()`).
    - Keep reusable constants in `src/constants/candle.ts` (avoid module top-level data constants inside component/logic files).

@@ -85,12 +85,21 @@ export async function startNativeDrag(): Promise<void> {
 }
 
 /**
- * Hides the floating widget to the system tray when running inside Tauri.
+ * Minimizes the widget window to the OS Dock/Taskbar when running inside Tauri.
  */
-export async function hideToTray(): Promise<void> {
+export async function minimizeWidget(): Promise<void> {
   if (!isTauriRuntime()) return;
   const { invoke } = await import('@tauri-apps/api/core');
-  await invoke('hide_widget');
+  await invoke('minimize_widget');
+}
+
+/**
+ * Exits the Candle Alert desktop application cleanly when running inside Tauri.
+ */
+export async function closeApp(): Promise<void> {
+  if (!isTauriRuntime()) return;
+  const { invoke } = await import('@tauri-apps/api/core');
+  await invoke('quit_app');
 }
 
 /**

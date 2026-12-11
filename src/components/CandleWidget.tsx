@@ -12,7 +12,8 @@ export interface CandleWidgetProps {
   activeAlert: CandleAlertEvent | null;
   onDismissAlert: () => void;
   onOpenSettings: () => void;
-  onHideWidget: () => void;
+  onMinimizeWidget: () => void;
+  onCloseApp: () => void;
   onToggleTheme: () => void;
 }
 
@@ -20,7 +21,7 @@ export interface CandleWidgetProps {
  * Compact, always-on-top, draggable floating widget showing M5/M15/H1 countdowns
  * and switching to the animated alert view when a candle closes.
  *
- * @param props - Widget props `{ snapshot, settings, activeAlert, onDismissAlert, onOpenSettings, onHideWidget, onToggleTheme }`.
+ * @param props - Widget props `{ snapshot, settings, activeAlert, onDismissAlert, onOpenSettings, onMinimizeWidget, onCloseApp, onToggleTheme }`.
  */
 export function CandleWidget({
   snapshot,
@@ -28,7 +29,8 @@ export function CandleWidget({
   activeAlert,
   onDismissAlert,
   onOpenSettings,
-  onHideWidget,
+  onMinimizeWidget,
+  onCloseApp,
   onToggleTheme,
 }: CandleWidgetProps) {
   const enabledTimeframes = TIMEFRAMES.filter((tf) => settings.timeframes[tf].enabled);
@@ -75,11 +77,20 @@ export function CandleWidget({
           <button
             type="button"
             className="icon-btn"
-            onClick={onHideWidget}
-            title="Hide to system tray"
-            aria-label="Hide widget"
+            onClick={onMinimizeWidget}
+            title="Minimize"
+            aria-label="Minimize window"
           >
             –
+          </button>
+          <button
+            type="button"
+            className="icon-btn icon-btn--close"
+            onClick={onCloseApp}
+            title="Close app"
+            aria-label="Close app"
+          >
+            ✕
           </button>
         </div>
       </div>

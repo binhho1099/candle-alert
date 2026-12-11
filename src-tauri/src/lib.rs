@@ -56,11 +56,16 @@ fn get_clock_diagnostics() -> ClockDiagnostics {
 }
 
 #[tauri::command]
-fn hide_widget(app: AppHandle) -> Result<(), String> {
+fn minimize_widget(app: AppHandle) -> Result<(), String> {
     if let Some(window) = app.get_webview_window("main") {
-        window.hide().map_err(|err| err.to_string())?;
+        window.minimize().map_err(|err| err.to_string())?;
     }
     Ok(())
+}
+
+#[tauri::command]
+fn quit_app(app: AppHandle) {
+    app.exit(0);
 }
 
 #[tauri::command]
@@ -156,7 +161,8 @@ pub fn run() {
             get_settings,
             save_settings,
             get_clock_diagnostics,
-            hide_widget,
+            minimize_widget,
+            quit_app,
             resize_widget
         ])
         .setup(move |app| {
@@ -215,11 +221,7 @@ pub fn run() {
             spawn_scheduler_thread(app_handle, shared_for_setup);
             Ok(())
         })
-        .on_window_event(move |window, event| match event {
-            WindowEvent::CloseRequested { api, .. } => {
-                api.prevent_close();
-                let _ = window.hide();
-            }
+        .on_window_event(move |_window, event| match event {
             WindowEvent::Moved(pos) => {
                 if let Ok(mut cfg) = shared_for_window.config.lock() {
                     cfg.window_position = Some(WindowPosition { x: pos.x, y: pos.y });

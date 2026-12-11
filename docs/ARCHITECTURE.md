@@ -40,8 +40,9 @@ Defined in `src-tauri/src/lib.rs` and consumed in `src/lib/tauriBridge.ts`.
 | `get_settings` | none | `AppSettings` | Returns current in-memory settings loaded from disk. |
 | `save_settings` | `{ settings: AppSettings }` | `void` | Persists to `config.json`, updates `CandleScheduler`, applies `always_on_top`, updates OS autostart, emits `settings-updated`. |
 | `get_clock_diagnostics` | none | `ClockDiagnostics` | Returns local timestamp, IANA timezone, and OS NTP sync status (`timedatectl` on Linux, `w32tm` on Windows). |
-| `hide_widget` | none | `void` | Hides the `main` window to the system tray. |
-| `resize_widget` | `{ width: f64, height: f64 }` | `void` | Resizes the `main` window in logical pixels (compact `204×118`, debug `232×268`, settings `280×480`). |
+| `minimize_widget` | none | `void` | Minimizes the `main` window to the OS Dock/Taskbar (scheduler continues running). |
+| `quit_app` | none | `void` | Exits the desktop application cleanly (`app.exit(0)`). |
+| `resize_widget` | `{ width: f64, height: f64 }` | `void` | Resizes the `main` window in logical pixels (compact `224×118`, debug `232×268`, settings `280×480`). |
 
 ### Events (`listen`)
 

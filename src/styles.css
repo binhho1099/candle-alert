@@ -139,6 +139,11 @@ body,
   color: var(--text-primary);
 }
 
+.icon-btn--close:hover {
+  background: rgba(225, 29, 72, 0.22);
+  color: var(--accent-h1);
+}
+
 .widget-body {
   flex: 1;
   display: flex;
