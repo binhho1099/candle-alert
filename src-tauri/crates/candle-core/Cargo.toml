@@ -1,0 +1,11 @@
+[package]
+name = "candle-core"
+version = "1.0.0"
+edition = "2021"
+description = "Wall-clock verified M5, M15, and H1 candle boundary engine and scheduler"
+
+[dependencies]
+chrono = { version = "0.4", features = ["clock", "serde"] }
+chrono-tz = "0.10"
+iana-time-zone = "0.1"
+serde = { version = "1", features = ["derive"] }

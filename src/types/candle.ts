@@ -1,0 +1,61 @@
+export type Timeframe = 'M5' | 'M15' | 'H1';
+
+export type AlertSeverity = 'M5' | 'M15' | 'H1';
+
+export type AlertKind = 'close' | 'pre-alert';
+
+export interface TimeframeSettings {
+  enabled: boolean;
+  preAlertEnabled: boolean;
+  preAlertSeconds: number;
+}
+
+export interface AppSettings {
+  timeframes: Record<Timeframe, TimeframeSettings>;
+  soundEnabled: boolean;
+  volume: number;
+  alwaysOnTop: boolean;
+  startWithSystem: boolean;
+  debugMode: boolean;
+  paused: boolean;
+}
+
+export interface CandleBoundary {
+  timeframe: Timeframe;
+  nextCloseMs: number;
+  remainingMs: number;
+}
+
+export interface CandleAlertEvent {
+  id: string;
+  kind: AlertKind;
+  timeframes: Timeframe[];
+  severity: AlertSeverity;
+  expectedCloseMs: number;
+  actualTriggerMs: number;
+  driftMs: number;
+  secondsBeforeClose?: number;
+}
+
+export interface ClockDiagnostics {
+  systemTimeMs: number;
+  timezone: string;
+  ntpSynced: boolean | null;
+  statusLabel: string;
+  warning: string | null;
+}
+
+export interface SchedulerSnapshot {
+  nowMs: number;
+  timezone: string;
+  boundaries: Record<Timeframe, CandleBoundary>;
+  lastAlert: CandleAlertEvent | null;
+  sleepWakeCount: number;
+}
+
+export interface WindowBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
