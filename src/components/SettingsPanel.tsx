@@ -129,6 +129,14 @@ export function SettingsPanel({
             />
             <span>ICT Killzones (Sessions)</span>
           </label>
+          <label className="check-item">
+            <input
+              type="checkbox"
+              checked={settings.showMacros}
+              onChange={(e) => onChange({ ...settings, showMacros: e.target.checked })}
+            />
+            <span>ICT Macro Windows</span>
+          </label>
         </section>
 
         <section className="settings-section">

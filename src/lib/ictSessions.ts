@@ -1,5 +1,10 @@
-import { ICT_KILLZONES, NY_TIMEZONE } from '../constants/candle';
-import type { IctKillzoneStatus } from '../types/candle';
+import {
+  ICT_KILLZONES,
+  ICT_MACROS,
+  MACRO_IMMINENT_SECONDS,
+  NY_TIMEZONE,
+} from '../constants/candle';
+import type { IctKillzoneStatus, IctMacroStatus } from '../types/candle';
 
 /**
  * Extracts the current seconds elapsed since local midnight (`0..86399`)
@@ -82,4 +87,62 @@ export function formatSessionDuration(totalSeconds: number): string {
   const seconds = clamped % 60;
 
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+/**
+ * Evaluates whether an ICT Macro window is currently active in New York time (`America/New_York`),
+ * how much time remains, and when the next Macro begins (flagging `isImminent` within 10 minutes).
+ *
+ * @param epochMs - Current epoch timestamp in milliseconds.
+ */
+export function getIctMacroStatus(epochMs: number): IctMacroStatus {
+  const secondsInDay = 24 * 3600;
+  const nowSec = getNewYorkSecondsOfDay(epochMs);
+
+  for (let i = 0; i < ICT_MACROS.length; i += 1) {
+    const macro = ICT_MACROS[i];
+    const startSec = macro.startMinutes * 60;
+    const endSec = macro.endMinutes * 60;
+
+    if (nowSec >= startSec && nowSec < endSec) {
+      const nextMacro = ICT_MACROS[(i + 1) % ICT_MACROS.length];
+      const nextStartSec = nextMacro.startMinutes * 60;
+      const nextStartsInSeconds = (nextStartSec - nowSec + secondsInDay) % secondsInDay;
+
+      return {
+        activeMacro: macro,
+        remainingSeconds: endSec - nowSec,
+        nextMacro,
+        nextStartsInSeconds,
+        isImminent: false,
+      };
+    }
+  }
+
+  const upcoming = ICT_MACROS.find((macro) => macro.startMinutes * 60 > nowSec) ?? ICT_MACROS[0];
+  const upcomingStartSec = upcoming.startMinutes * 60;
+  const nextStartsInSeconds = (upcomingStartSec - nowSec + secondsInDay) % secondsInDay;
+
+  return {
+    activeMacro: null,
+    remainingSeconds: null,
+    nextMacro: upcoming,
+    nextStartsInSeconds,
+    isImminent: nextStartsInSeconds <= MACRO_IMMINENT_SECONDS,
+  };
+}
+
+/**
+ * Formats a short duration (under 1 hour) as `MM:SS`, falling back to `HH:MM:SS` if >= 1 hour.
+ *
+ * @param totalSeconds - Duration in whole seconds.
+ */
+export function formatCompactDuration(totalSeconds: number): string {
+  const clamped = Math.max(0, Math.floor(totalSeconds));
+  if (clamped >= 3600) {
+    return formatSessionDuration(clamped);
+  }
+  const minutes = Math.floor(clamped / 60);
+  const seconds = clamped % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }

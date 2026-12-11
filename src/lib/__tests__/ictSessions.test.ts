@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { formatSessionDuration, getIctKillzoneStatus } from '../ictSessions';
+import {
+  formatCompactDuration,
+  formatSessionDuration,
+  getIctKillzoneStatus,
+  getIctMacroStatus,
+} from '../ictSessions';
 
 /**
  * Helper to parse an ISO timestamp string with explicit offset into epoch ms.
@@ -55,5 +60,37 @@ describe('ictSessions — New York ICT Killzones', () => {
     expect(status.activeSession?.id).toBe('asia');
     expect(formatSessionDuration(status.remainingSeconds ?? 0)).toBe('00:45:00');
     expect(status.nextSession.id).toBe('london');
+  });
+});
+
+describe('ictSessions — New York ICT Macro Windows', () => {
+  it('detects active NY AM Macro 2 (09:50-10:10) with remaining MM:SS countdown', () => {
+    // 09:56:15 EST -> 13:45 remaining in NY AM Macro 2, next is NY AM Macro 3 (10:50)
+    const status = getIctMacroStatus(epoch('2026-12-11T09:56:15-05:00'));
+
+    expect(status.activeMacro?.id).toBe('ny-am-2');
+    expect(formatCompactDuration(status.remainingSeconds ?? 0)).toBe('13:45');
+    expect(status.nextMacro.id).toBe('ny-am-3');
+    expect(status.isImminent).toBe(false);
+  });
+
+  it('flags imminent macro when within 10 minutes of starting (EDT)', () => {
+    // 08:44:00 EDT -> 06:00 until NY AM Macro 1 (08:50)
+    const status = getIctMacroStatus(epoch('2026-07-15T08:44:00-04:00'));
+
+    expect(status.activeMacro).toBeNull();
+    expect(status.nextMacro.id).toBe('ny-am-1');
+    expect(status.isImminent).toBe(true);
+    expect(formatCompactDuration(status.nextStartsInSeconds)).toBe('06:00');
+  });
+
+  it('wraps cleanly after NY Close Macro (15:45) to next day London Macro 1 (02:33)', () => {
+    // 16:00:00 EST -> off macro; next is London Macro 1 at 02:33 (10:33:00 away)
+    const status = getIctMacroStatus(epoch('2026-12-11T16:00:00-05:00'));
+
+    expect(status.activeMacro).toBeNull();
+    expect(status.isImminent).toBe(false);
+    expect(status.nextMacro.id).toBe('london-1');
+    expect(formatSessionDuration(status.nextStartsInSeconds)).toBe('10:33:00');
   });
 });

@@ -5,6 +5,7 @@ import type { AppSettings, CandleAlertEvent, SchedulerSnapshot } from '../types/
 import { AlertBanner } from './AlertBanner';
 import { DebugOverlay } from './DebugOverlay';
 import { KillzoneSection } from './KillzoneSection';
+import { MacroSection } from './MacroSection';
 import { NyClockSection } from './NyClockSection';
 import { TimeframeRow } from './TimeframeRow';
 
@@ -100,6 +101,7 @@ export function CandleWidget({
       <div className="widget-body">
         {settings.showNyClock && <NyClockSection nowMs={snapshot.nowMs} />}
         {settings.showKillzones && <KillzoneSection nowMs={snapshot.nowMs} />}
+        {settings.showMacros && <MacroSection nowMs={snapshot.nowMs} />}
 
         <section className="widget-card candle-card" aria-label="Candle Countdowns">
           <div className="widget-card-header">

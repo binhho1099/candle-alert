@@ -14,8 +14,8 @@
       {
         "label": "main",
         "title": "Candle Alert",
-        "width": 244,
-        "height": 250,
+        "width": 248,
+        "height": 326,
         "minWidth": 212,
         "minHeight": 112,
         "resizable": true,
