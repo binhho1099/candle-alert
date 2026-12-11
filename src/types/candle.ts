@@ -22,11 +22,46 @@ export interface AppSettings {
   paused: boolean;
   theme: ThemeMode;
   showNyClock: boolean;
+  showKillzones: boolean;
+  showMacros: boolean;
 }
 
 export interface NewYorkClockInfo {
   timeText: string;
   zoneAbbr: string;
+}
+
+export type IctSessionId = 'london' | 'ny-am' | 'ny-pm' | 'asia';
+
+export interface IctSessionDefinition {
+  id: IctSessionId;
+  name: string;
+  windowLabel: string;
+  startMinutes: number;
+  endMinutes: number;
+}
+
+export interface IctKillzoneStatus {
+  activeSession: IctSessionDefinition | null;
+  remainingSeconds: number | null;
+  nextSession: IctSessionDefinition;
+  nextStartsInSeconds: number;
+}
+
+export interface IctMacroDefinition {
+  id: string;
+  name: string;
+  windowLabel: string;
+  startMinutes: number;
+  endMinutes: number;
+}
+
+export interface IctMacroStatus {
+  activeMacro: IctMacroDefinition | null;
+  remainingSeconds: number | null;
+  nextMacro: IctMacroDefinition;
+  nextStartsInSeconds: number;
+  isImminent: boolean;
 }
 
 export interface CandleBoundary {

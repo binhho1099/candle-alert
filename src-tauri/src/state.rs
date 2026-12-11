@@ -26,6 +26,10 @@ pub struct AppSettings {
     pub theme: String,
     #[serde(default = "default_true")]
     pub show_ny_clock: bool,
+    #[serde(default = "default_true")]
+    pub show_killzones: bool,
+    #[serde(default = "default_true")]
+    pub show_macros: bool,
 }
 
 impl Default for AppSettings {
@@ -41,6 +45,8 @@ impl Default for AppSettings {
             paused: false,
             theme: default_theme(),
             show_ny_clock: true,
+            show_killzones: true,
+            show_macros: true,
         }
     }
 }

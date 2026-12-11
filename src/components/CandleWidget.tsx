@@ -4,6 +4,7 @@ import { startNativeDrag } from '../lib/tauriBridge';
 import type { AppSettings, CandleAlertEvent, SchedulerSnapshot } from '../types/candle';
 import { AlertBanner } from './AlertBanner';
 import { DebugOverlay } from './DebugOverlay';
+import { KillzoneSection } from './KillzoneSection';
 import { NyClockSection } from './NyClockSection';
 import { TimeframeRow } from './TimeframeRow';
 
@@ -98,6 +99,7 @@ export function CandleWidget({
 
       <div className="widget-body">
         {settings.showNyClock && <NyClockSection nowMs={snapshot.nowMs} />}
+        {settings.showKillzones && <KillzoneSection nowMs={snapshot.nowMs} />}
 
         <section className="widget-card candle-card" aria-label="Candle Countdowns">
           <div className="widget-card-header">

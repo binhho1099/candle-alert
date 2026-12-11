@@ -121,6 +121,14 @@ export function SettingsPanel({
             />
             <span>New York Clock (EST / EDT)</span>
           </label>
+          <label className="check-item">
+            <input
+              type="checkbox"
+              checked={settings.showKillzones}
+              onChange={(e) => onChange({ ...settings, showKillzones: e.target.checked })}
+            />
+            <span>ICT Killzones (Sessions)</span>
+          </label>
         </section>
 
         <section className="settings-section">

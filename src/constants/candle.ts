@@ -1,4 +1,10 @@
-import type { AlertSeverity, AppSettings, Timeframe } from '../types/candle';
+import type {
+  AlertSeverity,
+  AppSettings,
+  IctMacroDefinition,
+  IctSessionDefinition,
+  Timeframe,
+} from '../types/candle';
 
 export const TIMEFRAMES: readonly Timeframe[] = ['M5', 'M15', 'H1'];
 
@@ -28,9 +34,110 @@ export const DEFAULT_SETTINGS: AppSettings = {
   paused: false,
   theme: 'dark',
   showNyClock: true,
+  showKillzones: true,
+  showMacros: true,
 };
 
 export const NY_TIMEZONE = 'America/New_York';
+
+export const ICT_KILLZONES: readonly IctSessionDefinition[] = [
+  {
+    id: 'london',
+    name: 'London',
+    windowLabel: '02:00–05:00',
+    startMinutes: 2 * 60,
+    endMinutes: 5 * 60,
+  },
+  {
+    id: 'ny-am',
+    name: 'NY AM',
+    windowLabel: '09:30–11:00',
+    startMinutes: 9 * 60 + 30,
+    endMinutes: 11 * 60,
+  },
+  {
+    id: 'ny-pm',
+    name: 'NY PM',
+    windowLabel: '13:30–16:00',
+    startMinutes: 13 * 60 + 30,
+    endMinutes: 16 * 60,
+  },
+  {
+    id: 'asia',
+    name: 'Asia',
+    windowLabel: '20:00–00:00',
+    startMinutes: 20 * 60,
+    endMinutes: 24 * 60,
+  },
+];
+
+export const MACRO_IMMINENT_SECONDS = 10 * 60;
+
+export const ICT_MACROS: readonly IctMacroDefinition[] = [
+  {
+    id: 'london-1',
+    name: 'London Macro 1',
+    windowLabel: '02:33–03:00',
+    startMinutes: 2 * 60 + 33,
+    endMinutes: 3 * 60,
+  },
+  {
+    id: 'london-2',
+    name: 'London Macro 2',
+    windowLabel: '04:03–04:30',
+    startMinutes: 4 * 60 + 3,
+    endMinutes: 4 * 60 + 30,
+  },
+  {
+    id: 'ny-am-1',
+    name: 'NY AM Macro 1',
+    windowLabel: '08:50–09:10',
+    startMinutes: 8 * 60 + 50,
+    endMinutes: 9 * 60 + 10,
+  },
+  {
+    id: 'ny-am-2',
+    name: 'NY AM Macro 2',
+    windowLabel: '09:50–10:10',
+    startMinutes: 9 * 60 + 50,
+    endMinutes: 10 * 60 + 10,
+  },
+  {
+    id: 'ny-am-3',
+    name: 'NY AM Macro 3',
+    windowLabel: '10:50–11:10',
+    startMinutes: 10 * 60 + 50,
+    endMinutes: 11 * 60 + 10,
+  },
+  {
+    id: 'ny-lunch',
+    name: 'NY Lunch Macro',
+    windowLabel: '11:50–12:10',
+    startMinutes: 11 * 60 + 50,
+    endMinutes: 12 * 60 + 10,
+  },
+  {
+    id: 'ny-pm-1',
+    name: 'NY PM Macro 1',
+    windowLabel: '13:10–13:40',
+    startMinutes: 13 * 60 + 10,
+    endMinutes: 13 * 60 + 40,
+  },
+  {
+    id: 'ny-pm-2',
+    name: 'NY PM Macro 2',
+    windowLabel: '14:50–15:10',
+    startMinutes: 14 * 60 + 50,
+    endMinutes: 15 * 60 + 10,
+  },
+  {
+    id: 'ny-close',
+    name: 'NY Close Macro',
+    windowLabel: '15:15–15:45',
+    startMinutes: 15 * 60 + 15,
+    endMinutes: 15 * 60 + 45,
+  },
+];
 
 /**
  * Delays up to this threshold still fire the candle-close alert immediately
