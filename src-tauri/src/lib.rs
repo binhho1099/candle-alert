@@ -2,7 +2,7 @@ mod autostart;
 mod state;
 
 use candle_core::{
-    get_local_timezone, read_clock_diagnostics, CandleScheduler, ClockDiagnostics,
+    get_local_timezone, read_clock_diagnostics, AlertKind, CandleScheduler, ClockDiagnostics,
 };
 use chrono::Utc;
 use state::{load_config, save_config, AppSettings, PersistedConfig, WindowPosition};
@@ -127,6 +127,13 @@ fn spawn_scheduler_thread(app: AppHandle, shared: Arc<SharedState>) {
             };
 
             for event in events {
+                if event.kind == AlertKind::Close {
+                    if let Some(window) = app.get_webview_window("main") {
+                        let _ = window.request_user_attention(Some(
+                            tauri::UserAttentionType::Informational,
+                        ));
+                    }
+                }
                 let _ = app.emit("candle-alert", &event);
             }
             let _ = app.emit("candle-tick", &snapshot);

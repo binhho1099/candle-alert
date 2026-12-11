@@ -3,6 +3,7 @@ import type {
   AppSettings,
   IctMacroDefinition,
   IctSessionDefinition,
+  SoundPreset,
   Timeframe,
 } from '../types/candle';
 
@@ -28,6 +29,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   },
   soundEnabled: true,
   volume: 0.7,
+  soundPreset: 'chime',
   alwaysOnTop: true,
   startWithSystem: false,
   debugMode: false,
@@ -152,35 +154,58 @@ export const SCHEDULER_MAX_STEP_MS = 250;
 export const UI_TICK_INTERVAL_MS = 200;
 
 export const ALERT_DISPLAY_DURATION_MS: Readonly<Record<AlertSeverity, number>> = {
-  M5: 4_500,
-  M15: 6_000,
-  H1: 8_000,
+  M5: 6_500,
+  M15: 7_500,
+  H1: 9_000,
 };
 
-export const PRE_ALERT_DISPLAY_DURATION_MS = 3_500;
+export const ALERT_ALARM_REPEATS = 4;
+
+export const ALERT_ALARM_INTERVAL_MS = 1_250;
+
+export const PRE_ALERT_DISPLAY_DURATION_MS = 4_000;
 
 export const SETTINGS_STORAGE_KEY = 'candle-alert:settings:v1';
 
-export const ALERT_TONES: Readonly<
-  Record<
-    AlertSeverity,
-    readonly { freq: number; durationSec: number; delaySec: number; gainScale: number }[]
-  >
-> = {
-  M5: [{ freq: 880, durationSec: 0.14, delaySec: 0, gainScale: 0.8 }],
-  M15: [
-    { freq: 784, durationSec: 0.14, delaySec: 0, gainScale: 0.9 },
-    { freq: 1046.5, durationSec: 0.18, delaySec: 0.16, gainScale: 0.95 },
+export interface SoundToneNote {
+  freq: number;
+  durationSec: number;
+  delaySec: number;
+  gainScale: number;
+  wave: OscillatorType;
+}
+
+export const SOUND_PRESET_OPTIONS: readonly { id: SoundPreset; label: string }[] = [
+  { id: 'chime', label: 'Chime (H1)' },
+  { id: 'bell', label: 'Crystal Bell' },
+  { id: 'double', label: 'Double Ping' },
+  { id: 'radar', label: 'Soft Pulse' },
+];
+
+export const SOUND_PRESET_TONES: Readonly<Record<SoundPreset, readonly SoundToneNote[]>> = {
+  chime: [
+    { freq: 659.25, durationSec: 0.16, delaySec: 0, gainScale: 0.95, wave: 'triangle' },
+    { freq: 880, durationSec: 0.16, delaySec: 0.17, gainScale: 1.0, wave: 'triangle' },
+    { freq: 1318.5, durationSec: 0.3, delaySec: 0.34, gainScale: 1.0, wave: 'triangle' },
   ],
-  H1: [
-    { freq: 659.25, durationSec: 0.15, delaySec: 0, gainScale: 0.95 },
-    { freq: 880, durationSec: 0.15, delaySec: 0.17, gainScale: 1.0 },
-    { freq: 1318.5, durationSec: 0.28, delaySec: 0.34, gainScale: 1.0 },
+  bell: [
+    { freq: 1046.5, durationSec: 0.42, delaySec: 0, gainScale: 0.95, wave: 'sine' },
+    { freq: 1567.98, durationSec: 0.36, delaySec: 0.04, gainScale: 0.65, wave: 'triangle' },
+    { freq: 2093.0, durationSec: 0.28, delaySec: 0.22, gainScale: 0.55, wave: 'sine' },
+  ],
+  double: [
+    { freq: 880, durationSec: 0.16, delaySec: 0, gainScale: 0.95, wave: 'triangle' },
+    { freq: 1174.66, durationSec: 0.26, delaySec: 0.18, gainScale: 1.0, wave: 'triangle' },
+  ],
+  radar: [
+    { freq: 784, durationSec: 0.12, delaySec: 0, gainScale: 0.9, wave: 'sine' },
+    { freq: 784, durationSec: 0.12, delaySec: 0.16, gainScale: 0.95, wave: 'sine' },
+    { freq: 1046.5, durationSec: 0.22, delaySec: 0.32, gainScale: 1.0, wave: 'triangle' },
   ],
 };
 
 export const PRE_ALERT_TONE = {
-  freq: 523.25,
-  durationSec: 0.1,
-  gainScale: 0.5,
+  freq: 659.25,
+  durationSec: 0.16,
+  gainScale: 0.7,
 } as const;

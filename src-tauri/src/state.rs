@@ -8,6 +8,10 @@ fn default_theme() -> String {
     "dark".to_string()
 }
 
+fn default_sound_preset() -> String {
+    "chime".to_string()
+}
+
 fn default_true() -> bool {
     true
 }
@@ -18,6 +22,8 @@ pub struct AppSettings {
     pub timeframes: HashMap<Timeframe, TimeframeConfig>,
     pub sound_enabled: bool,
     pub volume: f32,
+    #[serde(default = "default_sound_preset")]
+    pub sound_preset: String,
     pub always_on_top: bool,
     pub start_with_system: bool,
     pub debug_mode: bool,
@@ -39,6 +45,7 @@ impl Default for AppSettings {
             timeframes: base.timeframes,
             sound_enabled: true,
             volume: 0.7,
+            sound_preset: default_sound_preset(),
             always_on_top: true,
             start_with_system: false,
             debug_mode: false,

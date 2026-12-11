@@ -46,6 +46,7 @@ export function AlertBanner({ alert, onDismiss }: AlertBannerProps) {
         <span>{headline}</span>
       </div>
       <div className="alert-subtitle">{subtitle}</div>
+      {!isPreAlert && <div className="alert-dismiss-hint">Click to stop</div>}
     </button>
   );
 }

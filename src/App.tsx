@@ -6,7 +6,7 @@ import {
   DEFAULT_SETTINGS,
   PRE_ALERT_DISPLAY_DURATION_MS,
 } from './constants/candle';
-import { playAlertSound } from './lib/alertAudio';
+import { startAlertAlarm, stopAlertAlarm } from './lib/alertAudio';
 import { CandleScheduler } from './lib/candleScheduler';
 import { buildAllBoundaries, getLocalTimeZone } from './lib/candleTime';
 import {
@@ -72,6 +72,7 @@ export function App() {
       clearTimeout(alertTimerRef.current);
       alertTimerRef.current = null;
     }
+    stopAlertAlarm();
     setActiveAlert(null);
   }, []);
 
@@ -84,7 +85,7 @@ export function App() {
 
     const currentSettings = settingsRef.current;
     if (currentSettings.soundEnabled) {
-      playAlertSound(event.kind, event.severity, currentSettings.volume);
+      startAlertAlarm(event.kind, currentSettings.soundPreset, currentSettings.volume);
     }
 
     if (alertTimerRef.current !== null) {
@@ -96,6 +97,7 @@ export function App() {
         : ALERT_DISPLAY_DURATION_MS[event.severity];
 
     alertTimerRef.current = setTimeout(() => {
+      stopAlertAlarm();
       setActiveAlert(null);
       alertTimerRef.current = null;
     }, durationMs);
@@ -175,6 +177,7 @@ export function App() {
 
   useEffect(() => {
     return () => {
+      stopAlertAlarm();
       if (alertTimerRef.current !== null) {
         clearTimeout(alertTimerRef.current);
       }
@@ -257,8 +260,13 @@ export function App() {
     applySettings({ ...settingsRef.current, theme: nextTheme });
   }
 
+  const isCloseAlerting = activeAlert !== null && activeAlert.kind === 'close';
+  const alertRootClass = isCloseAlerting
+    ? `app-root--alerting app-root--alert-${activeAlert.severity.toLowerCase()}`
+    : '';
+
   return (
-    <main className="app-root" data-theme={settings.theme}>
+    <main className={`app-root ${alertRootClass}`} data-theme={settings.theme}>
       {saveError && (
         <div className="error-toast" role="alert">
           {saveError}

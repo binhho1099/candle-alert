@@ -84,6 +84,42 @@ body,
   border-radius: 10px;
   overflow: hidden;
   box-shadow: var(--shadow-window);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.app-root--alerting {
+  --alert-ring: var(--accent-m5);
+  border-width: 2px;
+  animation: window-alert-flash 750ms ease-in-out infinite;
+}
+
+.app-root--alert-m5 {
+  --alert-ring: var(--accent-m5);
+}
+
+.app-root--alert-m15 {
+  --alert-ring: var(--accent-m15);
+}
+
+.app-root--alert-h1 {
+  --alert-ring: var(--accent-h1);
+}
+
+.app-root--alerting .widget-header {
+  background: color-mix(in srgb, var(--alert-ring) 24%, var(--bg-header));
+  border-bottom-color: color-mix(in srgb, var(--alert-ring) 60%, transparent);
+}
+
+@keyframes window-alert-flash {
+  0%,
+  100% {
+    border-color: var(--alert-ring);
+    box-shadow: 0 0 0 1px var(--alert-ring), var(--shadow-window);
+  }
+  50% {
+    border-color: color-mix(in srgb, var(--alert-ring) 35%, transparent);
+    box-shadow: 0 0 18px 2px color-mix(in srgb, var(--alert-ring) 55%, transparent);
+  }
 }
 
 .widget-shell,
@@ -503,6 +539,15 @@ body,
   color: var(--text-secondary);
 }
 
+.alert-dismiss-hint {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
 @keyframes alert-pulse {
   0%,
   100% {
@@ -657,6 +702,16 @@ body,
 .theme-toggle-row {
   display: flex;
   gap: 6px;
+}
+
+.sound-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.test-sound-btn {
+  width: 100%;
 }
 
 .pill-btn {

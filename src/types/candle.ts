@@ -6,6 +6,8 @@ export type AlertKind = 'close' | 'pre-alert';
 
 export type ThemeMode = 'dark' | 'light';
 
+export type SoundPreset = 'chime' | 'bell' | 'double' | 'radar';
+
 export interface TimeframeSettings {
   enabled: boolean;
   preAlertEnabled: boolean;
@@ -16,6 +18,7 @@ export interface AppSettings {
   timeframes: Record<Timeframe, TimeframeSettings>;
   soundEnabled: boolean;
   volume: number;
+  soundPreset: SoundPreset;
   alwaysOnTop: boolean;
   startWithSystem: boolean;
   debugMode: boolean;

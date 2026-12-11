@@ -1,9 +1,9 @@
 import type { MouseEvent } from 'react';
-import { TIMEFRAMES } from '../constants/candle';
+import { SOUND_PRESET_OPTIONS, TIMEFRAMES } from '../constants/candle';
 import { playAlertSound } from '../lib/alertAudio';
 import { formatWallClock } from '../lib/candleTime';
 import { startNativeDrag } from '../lib/tauriBridge';
-import type { AlertSeverity, AppSettings, ClockDiagnostics, Timeframe } from '../types/candle';
+import type { AppSettings, ClockDiagnostics, SoundPreset, Timeframe } from '../types/candle';
 
 export interface SettingsPanelProps {
   settings: AppSettings;
@@ -63,12 +63,22 @@ export function SettingsPanel({
   }
 
   /**
-   * Plays a preview tone for the chosen timeframe severity.
+   * Selects a unified notification sound preset and plays a quick preview if sound is enabled.
    *
-   * @param severity - Timeframe severity ('M5' | 'M15' | 'H1').
+   * @param preset - Sound preset identifier ('chime' | 'bell' | 'double' | 'radar').
    */
-  function testTone(severity: AlertSeverity): void {
-    playAlertSound('close', severity, settings.volume);
+  function selectSoundPreset(preset: SoundPreset): void {
+    onChange({ ...settings, soundPreset: preset });
+    if (settings.soundEnabled) {
+      playAlertSound('close', preset, settings.volume);
+    }
+  }
+
+  /**
+   * Plays a preview of the currently selected alert sound preset.
+   */
+  function testCurrentSound(): void {
+    playAlertSound('close', settings.soundPreset, settings.volume);
   }
 
   return (
@@ -216,19 +226,28 @@ export function SettingsPanel({
             />
             <span className="volume-pct">{Math.round(settings.volume * 100)}%</span>
           </div>
-          <div className="test-sound-row">
-            {TIMEFRAMES.map((tf) => (
+          <div className="sound-preset-grid" role="group" aria-label="Notification sound">
+            {SOUND_PRESET_OPTIONS.map((option) => (
               <button
-                key={tf}
+                key={option.id}
                 type="button"
-                className="pill-btn"
+                className={`pill-btn ${settings.soundPreset === option.id ? 'pill-btn--active' : ''}`}
+                aria-pressed={settings.soundPreset === option.id}
                 disabled={!settings.soundEnabled}
-                onClick={() => testTone(tf)}
+                onClick={() => selectSoundPreset(option.id)}
               >
-                Test {tf}
+                {option.label}
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            className="pill-btn test-sound-btn"
+            disabled={!settings.soundEnabled}
+            onClick={testCurrentSound}
+          >
+            ▶ Test Sound
+          </button>
         </section>
 
         <section className="settings-section">
