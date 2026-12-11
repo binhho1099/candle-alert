@@ -4,13 +4,19 @@
 
 **Lightweight Desktop Floating Candle-Close & ICT Session Widget for Windows & Ubuntu**
 
-[![Latest Release](https://img.shields.io/github/v/release/binhho1099/candle-alert?style=for-the-badge&color=0284c7&label=Download%20Latest)](https://github.com/binhho1099/candle-alert/releases/latest)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Ubuntu-1e293b?style=for-the-badge)](https://github.com/binhho1099/candle-alert/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/binhho1099/candle-alert?style=for-the-badge&color=0284c7&label=Latest%20Version)](https://github.com/binhho1099/candle-alert/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Ubuntu-1e293b?style=for-the-badge)](#download--install)
 [![Stack](https://img.shields.io/badge/Tauri%20v2-React%20%2B%20Rust-f97316?style=for-the-badge)](https://v2.tauri.app/)
 
 *Wall-clock accurate **M5 / M15 / H1** candle close alerts, **New York Clock (EST/EDT)**, **ICT Killzones**, and **ICT Macro Windows** — 100% offline, ultra-lightweight, zero trading bloat.*
 
-[Download for Windows & Ubuntu](https://github.com/binhho1099/candle-alert/releases/latest) · [Features](#-features) · [Installation](#-download--install) · [Build from Source](#-development--build-from-source)
+<br />
+
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-.exe%20Installer-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.exe)
+&nbsp;
+[![Download for Ubuntu](https://img.shields.io/badge/Download%20for%20Ubuntu-.deb%20Package-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Ubuntu.deb)
+&nbsp;
+[![Download Linux AppImage](https://img.shields.io/badge/Linux%20Portable-.AppImage-334155?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Linux.AppImage)
 
 </div>
 
@@ -18,13 +24,15 @@
 
 ## Download & Install
 
-Grab the latest pre-built installer directly from **[GitHub Releases](https://github.com/binhho1099/candle-alert/releases/latest)**:
+Click your operating system below to **start downloading the latest version immediately**:
 
-| Operating System | Recommended File | How to Install |
+| Operating System | Direct Download (1-Click) | How to Install |
 | --- | --- | --- |
-| **Windows 10 / 11** | `Candle.Alert_*_x64-setup.exe` *(or `.msi`)* | Double-click to install & launch. |
-| **Ubuntu / Debian** | `candle-alert_*_amd64.deb` | Run `sudo apt install ./candle-alert_*.deb` |
-| **Linux (Portable)** | `candle-alert_*_amd64.AppImage` | `chmod +x candle-alert_*.AppImage && ./candle-alert_*.AppImage` |
+| **Windows 10 / 11** | **[Candle-Alert-Windows-Setup.exe](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.exe)** | Double-click to install & launch. |
+| **Ubuntu / Debian** | **[Candle-Alert-Ubuntu.deb](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Ubuntu.deb)** | `sudo apt install ./Candle-Alert-Ubuntu.deb` |
+| **Linux (Portable)** | **[Candle-Alert-Linux.AppImage](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Linux.AppImage)** | `chmod +x Candle-Alert-Linux.AppImage && ./Candle-Alert-Linux.AppImage` |
+
+Looking for `.msi` or older versions? View **[All Releases & Changelogs](https://github.com/binhho1099/candle-alert/releases)**.
 
 > **Windows SmartScreen note:** Because Candle Alert is an independent open-source app without a paid Code Signing certificate, Windows may show *"Windows protected your PC"* on first run. Click **More info → Run anyway** to proceed.
 

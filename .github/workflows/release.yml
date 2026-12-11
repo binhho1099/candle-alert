@@ -69,11 +69,35 @@ jobs:
           tagName: v__VERSION__
           releaseName: 'Candle Alert v__VERSION__'
           releaseBody: |
-            ## Downloads
-            - **Windows:** Download the `*-setup.exe` (recommended) or `.msi` installer below.
-            - **Ubuntu / Debian Linux:** Download the `.deb` package (`sudo apt install ./candle-alert_*.deb`) or the portable `.AppImage`.
+            ## Direct Downloads
+            - **Windows:** [Candle-Alert-Windows-Setup.exe](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.exe)
+            - **Ubuntu / Debian:** [Candle-Alert-Ubuntu.deb](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Ubuntu.deb)
+            - **Linux Portable:** [Candle-Alert-Linux.AppImage](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Linux.AppImage)
 
             > **Windows SmartScreen note:** Since this is an unsigned indie release, Windows may show a SmartScreen prompt on first launch — click **More info → Run anyway**.
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
+
+      - name: Upload stable-named Linux direct-download assets
+        if: matrix.platform == 'ubuntu-22.04'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v$(node -p "require('./package.json').version")"
+          DEB_FILE=$(ls src-tauri/target/release/bundle/deb/*.deb | head -n 1)
+          APPIMAGE_FILE=$(ls src-tauri/target/release/bundle/appimage/*.AppImage | head -n 1)
+          cp "$DEB_FILE" Candle-Alert-Ubuntu.deb
+          cp "$APPIMAGE_FILE" Candle-Alert-Linux.AppImage
+          gh release upload "$TAG" Candle-Alert-Ubuntu.deb Candle-Alert-Linux.AppImage --clobber
+
+      - name: Upload stable-named Windows direct-download asset
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "v" + (node -p "require('./package.json').version").Trim()
+          $exe = Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          Copy-Item $exe.FullName "Candle-Alert-Windows-Setup.exe"
+          gh release upload $tag "Candle-Alert-Windows-Setup.exe" --clobber
