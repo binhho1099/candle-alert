@@ -3,7 +3,7 @@ name: Release Candle Alert
 on:
   push:
     tags:
-      - 'v*'
+      - "v*"
   workflow_dispatch:
 
 permissions:
@@ -16,9 +16,9 @@ jobs:
       matrix:
         include:
           - platform: ubuntu-22.04
-            args: ''
+            args: ""
           - platform: windows-latest
-            args: ''
+            args: ""
 
     runs-on: ${{ matrix.platform }}
 
@@ -38,7 +38,7 @@ jobs:
       - name: Cache Rust build artifacts
         uses: swatinem/rust-cache@v2
         with:
-          workspaces: './src-tauri -> target'
+          workspaces: "./src-tauri -> target"
 
       - name: Install Linux Tauri dependencies
         if: matrix.platform == 'ubuntu-22.04'
@@ -67,7 +67,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: v__VERSION__
-          releaseName: 'Candle Alert v__VERSION__'
+          releaseName: "Candle Alert v__VERSION__"
           releaseBody: |
             ## Direct Downloads
             - **Windows:** [Candle-Alert-Windows-Setup.exe](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.exe)
