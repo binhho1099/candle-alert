@@ -6,7 +6,7 @@ This file is the primary onboarding guide for AI coding agents working on **Cand
 
 **Candle Alert** is a lightweight, cross-platform desktop floating widget (**Ubuntu Linux + Windows**) built with **Tauri v2 + React 18 + TypeScript + Rust**.
 
-Its single purpose is to **accurately notify the user whenever a local-timezone M5, M15, or H1 candle closes** (plus optional per-timeframe pre-alerts).
+Its purpose is to **accurately notify the user whenever a local-timezone M5, M15, or H1 candle closes** (plus optional per-timeframe pre-alerts) and provide a **pure time-based ICT Trader Toolkit** (`America/New_York` clock with automatic EST/EDT DST, ICT Killzones, and ICT Macro Windows — all toggleable in Settings).
 
 **Non-goals (do not add unless explicitly requested):**
 - No trading charts, market data feeds, broker APIs, indicators, or trading signals.
@@ -66,23 +66,28 @@ candle-alert/
 ├── docs/
 │   └── ARCHITECTURE.md               # IPC contracts, persistence, OS quirks, recipes
 ├── .agents/rules/project-rules.md    # Workspace rules for Antigravity / .agents tools
+├── .github/workflows/release.yml     # CI/CD matrix release (Ubuntu + Windows + 1-click assets)
 ├── src/
-│   ├── App.tsx                       # Root state, theme, window resize, Tauri/browser bridge
-│   ├── styles.css                    # Dark & Light CSS variables + all widget/settings styles
-│   ├── constants/candle.ts           # DEFAULT_SETTINGS, timeframe periods, alert tones
+│   ├── App.tsx                       # Root state, theme, dynamic window sizing, Tauri/browser bridge
+│   ├── styles.css                    # Dark & Light CSS variables + framed widget/settings styles
+│   ├── constants/candle.ts           # DEFAULT_SETTINGS, timeframes, tones, ICT_KILLZONES, ICT_MACROS
 │   ├── types/candle.ts               # Shared TS interfaces (must match Rust serde structs)
 │   ├── components/
-│   │   ├── CandleWidget.tsx          # Compact floating widget + quick theme/settings/hide header
-│   │   ├── SettingsPanel.tsx         # Appearance, timeframes, pre-alerts, sound, window, diagnostics
+│   │   ├── CandleWidget.tsx          # Framed modular floating widget + theme/settings/min/close header
+│   │   ├── NyClockSection.tsx        # Framed New York wall-clock card (EST/EDT auto-DST)
+│   │   ├── KillzoneSection.tsx       # Framed ICT Killzones card (LIVE / Off Session + next ETA)
+│   │   ├── MacroSection.tsx          # Framed ICT Macro Windows card (ACTIVE / SOON / WAIT)
+│   │   ├── SettingsPanel.tsx         # Appearance, ICT Features toggles, timeframes, pre-alerts, sound, diagnostics
 │   │   ├── TimeframeRow.tsx          # Single M5/M15/H1 countdown row
 │   │   ├── AlertBanner.tsx           # Animated candle-close / pre-alert banner
 │   │   └── DebugOverlay.tsx          # Live ms clock, next boundaries, trigger drift
 │   └── lib/
-│       ├── candleTime.ts             # Wall-clock boundary math (TS fallback + tests)
+│       ├── candleTime.ts             # Wall-clock boundary math + formatNewYorkClock (TS fallback + tests)
+│       ├── ictSessions.ts            # NY Killzone & Macro evaluation + duration formatters
 │       ├── candleScheduler.ts        # TS scheduler (used in browser preview & tests)
 │       ├── alertAudio.ts             # Web Audio API synthesized chimes (zero audio assets)
 │       ├── tauriBridge.ts            # Tauri invoke/listen wrapper + localStorage fallback
-│       └── __tests__/                # Vitest suites for timing & scheduler
+│       └── __tests__/                # Vitest suites (candleTime, candleScheduler, ictSessions)
 └── src-tauri/
     ├── tauri.conf.json               # Window config, bundle targets ("all"), icons (.png + .ico)
     ├── capabilities/default.json     # Tauri v2 window/event permissions
@@ -121,7 +126,11 @@ candle-alert/
    - `"skipTaskbar": false` so the widget appears on the OS Dock/Taskbar and in `Alt+Tab`.
    - Header `–` calls `minimize_widget` (normal minimize to Dock/Taskbar, alerts continue running in Rust).
    - Header `✕` (or OS window close) exits the application cleanly via `quit_app` / normal close. System Tray also remains available for quick `Show Widget`, `Settings`, `Pause/Resume`, and `Quit`.
-6. **Code quality conventions:**
+6. **ICT time-based modules & dynamic window sizing:**
+   - All ICT times (`NyClockSection`, `KillzoneSection`, `MacroSection`) MUST compute from `America/New_York` (`NY_TIMEZONE`) so EST/EDT DST transitions are automatic.
+   - Each ICT feature has its own framed `.widget-card` component and a persisted boolean toggle in `AppSettings` (`showNyClock`, `showKillzones`, `showMacros`).
+   - Whenever adding/removing a visible card in `CandleWidget.tsx`, update the dynamic window height calculation in `src/App.tsx` and the initial height in `src-tauri/tauri.conf.json`.
+7. **Code quality conventions:**
    - Do not use optional chaining for direct function invocation (`callback?.()`); use explicit checks (`if (callback) callback()`).
    - Keep reusable constants in `src/constants/candle.ts` (avoid module top-level data constants inside component/logic files).
    - Update JSDoc whenever adding or changing named TypeScript functions.

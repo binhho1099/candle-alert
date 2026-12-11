@@ -42,7 +42,7 @@ Defined in `src-tauri/src/lib.rs` and consumed in `src/lib/tauriBridge.ts`.
 | `get_clock_diagnostics` | none | `ClockDiagnostics` | Returns local timestamp, IANA timezone, and OS NTP sync status (`timedatectl` on Linux, `w32tm` on Windows). |
 | `minimize_widget` | none | `void` | Minimizes the `main` window to the OS Dock/Taskbar (scheduler continues running). |
 | `quit_app` | none | `void` | Exits the desktop application cleanly (`app.exit(0)`). |
-| `resize_widget` | `{ width: f64, height: f64 }` | `void` | Resizes the `main` window in logical pixels (compact `224×118`, debug `232×268`, settings `280×480`). |
+| `resize_widget` | `{ width: f64, height: f64 }` | `void` | Resizes the `main` window dynamically based on enabled sections (`showNyClock`, `showKillzones`, `showMacros`, `debugMode`, or Settings `288×560`). |
 
 ### Events (`listen`)
 
@@ -77,13 +77,47 @@ Example `config.json`:
     "startWithSystem": false,
     "debugMode": false,
     "paused": false,
-    "theme": "dark"
+    "theme": "dark",
+    "showNyClock": true,
+    "showKillzones": true,
+    "showMacros": true
   },
   "windowPosition": { "x": 1200, "y": 40 }
 }
 ```
 
 Window position is saved automatically on `WindowEvent::Moved` and restored on startup.
+
+---
+
+## 3.5 ICT Time Modules (`America/New_York`, Auto-DST)
+
+All ICT features are pure client-side wall-clock calculations anchored to `America/New_York` (zero external APIs):
+
+- **New York Clock (`src/components/NyClockSection.tsx` + `formatNewYorkClock` in `src/lib/candleTime.ts`):**
+  - Displays 24h NY time (`HH:MM:SS`) with automatic `EST` / `EDT` badge.
+- **ICT Killzones (`src/components/KillzoneSection.tsx` + `getIctKillzoneStatus` in `src/lib/ictSessions.ts`):**
+  - 4 active windows defined in `ICT_KILLZONES` (`src/constants/candle.ts`):
+    - `Asia`: `20:00–00:00 NY` (blue)
+    - `London`: `02:00–05:00 NY` (green)
+    - `NY AM`: `09:30–11:00 NY` (orange)
+    - `NY PM`: `13:30–16:00 NY` (purple)
+  - Outside these windows, shows `Off Session` + upcoming session name, start time, and countdown (`in HH:MM:SS`).
+- **ICT Macro Windows (`src/components/MacroSection.tsx` + `getIctMacroStatus` in `src/lib/ictSessions.ts`):**
+  - 9 standard ICT algorithmic delivery windows defined in `ICT_MACROS` (`02:33–03:00`, `04:03–04:30`, `08:50–09:10`, `09:50–10:10`, `10:50–11:10`, `11:50–12:10`, `13:10–13:40`, `14:50–15:10`, `15:15–15:45` NY).
+  - States: `ACTIVE` (remaining `MM:SS`), `SOON` (≤ 10 minutes before start), and `WAIT` (countdown to next macro).
+
+---
+
+## 3.6 Release Pipeline (`.github/workflows/release.yml`)
+
+- Triggered on `v*` tag push (or manual `workflow_dispatch`).
+- Runs `npm test` and `cargo test` before building on `ubuntu-22.04` and `windows-latest`.
+- Uses `tauri-apps/tauri-action@v0` to publish versioned installers, then uploads stable-named 1-click download assets via `gh release upload --clobber`:
+  - `Candle-Alert-Windows-Setup.exe`
+  - `Candle-Alert-Ubuntu.deb`
+  - `Candle-Alert-Linux.AppImage`
+- `README.md` links directly to `.../releases/latest/download/<stable-name>` so download links never need manual updates.
 
 ---
 
