@@ -90,6 +90,28 @@ export function SettingsPanel({
 
       <div className="settings-scroll">
         <section className="settings-section">
+          <h2 className="section-title">Appearance</h2>
+          <div className="theme-toggle-row" role="group" aria-label="Theme mode">
+            <button
+              type="button"
+              className={`pill-btn ${settings.theme === 'dark' ? 'pill-btn--active' : ''}`}
+              aria-pressed={settings.theme === 'dark'}
+              onClick={() => onChange({ ...settings, theme: 'dark' })}
+            >
+              ☾ Dark
+            </button>
+            <button
+              type="button"
+              className={`pill-btn ${settings.theme === 'light' ? 'pill-btn--active' : ''}`}
+              aria-pressed={settings.theme === 'light'}
+              onClick={() => onChange({ ...settings, theme: 'light' })}
+            >
+              ☀ Light
+            </button>
+          </div>
+        </section>
+
+        <section className="settings-section">
           <h2 className="section-title">Timeframes</h2>
           <div className="checkbox-row">
             {TIMEFRAMES.map((tf) => (

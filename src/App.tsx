@@ -183,11 +183,11 @@ export function App() {
   useEffect(() => {
     if (!isTauriRuntime()) return;
     if (showSettings) {
-      resizeWidgetWindow(270, 440).catch(() => {});
+      resizeWidgetWindow(280, 480).catch(() => {});
     } else if (settings.debugMode) {
-      resizeWidgetWindow(220, 260).catch(() => {});
+      resizeWidgetWindow(232, 268).catch(() => {});
     } else {
-      resizeWidgetWindow(184, 108).catch(() => {});
+      resizeWidgetWindow(204, 118).catch(() => {});
     }
   }, [showSettings, settings.debugMode]);
 
@@ -229,8 +229,16 @@ export function App() {
     hideToTray().catch(() => {});
   }
 
+  /**
+   * Toggles between dark and light theme modes and persists the preference.
+   */
+  function toggleTheme(): void {
+    const nextTheme = settingsRef.current.theme === 'dark' ? 'light' : 'dark';
+    applySettings({ ...settingsRef.current, theme: nextTheme });
+  }
+
   return (
-    <main className="app-root">
+    <main className="app-root" data-theme={settings.theme}>
       {saveError && (
         <div className="error-toast" role="alert">
           {saveError}
@@ -253,6 +261,7 @@ export function App() {
           onDismissAlert={dismissAlert}
           onOpenSettings={() => setShowSettings(true)}
           onHideWidget={closeToTray}
+          onToggleTheme={toggleTheme}
         />
       )}
     </main>

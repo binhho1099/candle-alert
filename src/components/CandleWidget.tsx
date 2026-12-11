@@ -13,13 +13,14 @@ export interface CandleWidgetProps {
   onDismissAlert: () => void;
   onOpenSettings: () => void;
   onHideWidget: () => void;
+  onToggleTheme: () => void;
 }
 
 /**
  * Compact, always-on-top, draggable floating widget showing M5/M15/H1 countdowns
  * and switching to the animated alert view when a candle closes.
  *
- * @param props - Widget props `{ snapshot, settings, activeAlert, onDismissAlert, onOpenSettings, onHideWidget }`.
+ * @param props - Widget props `{ snapshot, settings, activeAlert, onDismissAlert, onOpenSettings, onHideWidget, onToggleTheme }`.
  */
 export function CandleWidget({
   snapshot,
@@ -28,6 +29,7 @@ export function CandleWidget({
   onDismissAlert,
   onOpenSettings,
   onHideWidget,
+  onToggleTheme,
 }: CandleWidgetProps) {
   const enabledTimeframes = TIMEFRAMES.filter((tf) => settings.timeframes[tf].enabled);
 
@@ -52,6 +54,15 @@ export function CandleWidget({
           {settings.paused ? 'Paused' : 'Candle Alert'}
         </span>
         <div className="widget-actions">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onToggleTheme}
+            title={settings.theme === 'dark' ? 'Switch to Light mode' : 'Switch to Dark mode'}
+            aria-label={settings.theme === 'dark' ? 'Switch to Light mode' : 'Switch to Dark mode'}
+          >
+            {settings.theme === 'dark' ? '☀' : '☾'}
+          </button>
           <button
             type="button"
             className="icon-btn"

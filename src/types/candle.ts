@@ -4,6 +4,8 @@ export type AlertSeverity = 'M5' | 'M15' | 'H1';
 
 export type AlertKind = 'close' | 'pre-alert';
 
+export type ThemeMode = 'dark' | 'light';
+
 export interface TimeframeSettings {
   enabled: boolean;
   preAlertEnabled: boolean;
@@ -18,6 +20,7 @@ export interface AppSettings {
   startWithSystem: boolean;
   debugMode: boolean;
   paused: boolean;
+  theme: ThemeMode;
 }
 
 export interface CandleBoundary {

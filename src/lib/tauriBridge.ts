@@ -23,7 +23,8 @@ export function isTauriRuntime(): boolean {
 export async function loadAppSettings(): Promise<AppSettings> {
   if (isTauriRuntime()) {
     const { invoke } = await import('@tauri-apps/api/core');
-    return invoke<AppSettings>('get_settings');
+    const loaded = await invoke<Partial<AppSettings>>('get_settings');
+    return mergeSettings(loaded);
   }
 
   try {

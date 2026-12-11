@@ -26,6 +26,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   startWithSystem: false,
   debugMode: false,
   paused: false,
+  theme: 'dark',
 };
 
 /**

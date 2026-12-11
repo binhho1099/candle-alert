@@ -4,6 +4,10 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
+fn default_theme() -> String {
+    "dark".to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppSettings {
@@ -14,6 +18,8 @@ pub struct AppSettings {
     pub start_with_system: bool,
     pub debug_mode: bool,
     pub paused: bool,
+    #[serde(default = "default_theme")]
+    pub theme: String,
 }
 
 impl Default for AppSettings {
@@ -27,6 +33,7 @@ impl Default for AppSettings {
             start_with_system: false,
             debug_mode: false,
             paused: false,
+            theme: default_theme(),
         }
     }
 }
