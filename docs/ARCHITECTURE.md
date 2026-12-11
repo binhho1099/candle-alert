@@ -91,8 +91,8 @@ Window position is saved automatically on `WindowEvent::Moved` and restored on s
 
 ### Ubuntu Linux (GNOME Wayland vs XWayland)
 - **Wayland (`XDG_SESSION_TYPE=wayland`):** GNOME Wayland blocks applications from programmatically setting `Always on Top` and restoring absolute window coordinates.
-  - Workaround 1 (automatic): launch with `GDK_BACKEND=x11 npm run tauri dev` (uses XWayland).
-  - Workaround 2 (manual): focus widget → `Alt + Space` → **Always on Top**.
+  - **Automatic fix (`src-tauri/src/main.rs`):** On Linux startup (before GTK initializes), if `WAYLAND_DISPLAY` and `DISPLAY` (XWayland) are both present and `GDK_BACKEND` is not explicitly set, `main.rs` sets `GDK_BACKEND=x11` automatically so `alwaysOnTop` and saved window positions work out of the box.
+  - Users can still override this explicitly by passing `GDK_BACKEND=wayland`.
 - **Autostart:** managed by writing/removing `~/.config/autostart/candle-alert.desktop` (`src-tauri/src/autostart.rs`).
 - **Clock diagnostics:** runs `timedatectl show -p NTPSynchronized --value` (`src-tauri/crates/candle-core/src/clock_info.rs`).
 

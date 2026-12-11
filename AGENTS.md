@@ -44,11 +44,8 @@ npm run build
 # Check full Tauri Rust app compiles
 cargo check --manifest-path src-tauri/Cargo.toml
 
-# Run desktop app in development mode
+# Run desktop app in development mode (auto-selects XWayland on Ubuntu Wayland for Always-on-Top)
 npm run tauri dev
-
-# Run on Ubuntu GNOME Wayland with working Always-on-Top & window position
-GDK_BACKEND=x11 npm run tauri dev
 
 # Run frontend-only preview in browser (uses TypeScript fallback scheduler)
 npm run dev
