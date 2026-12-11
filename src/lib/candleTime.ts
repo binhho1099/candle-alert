@@ -1,5 +1,5 @@
-import { TIMEFRAMES, TIMEFRAME_PERIOD_MS, TIMEFRAME_RANK } from '../constants/candle';
-import type { AlertSeverity, CandleBoundary, Timeframe } from '../types/candle';
+import { NY_TIMEZONE, TIMEFRAMES, TIMEFRAME_PERIOD_MS, TIMEFRAME_RANK } from '../constants/candle';
+import type { AlertSeverity, CandleBoundary, NewYorkClockInfo, Timeframe } from '../types/candle';
 
 /**
  * Returns the machine's detected IANA timezone identifier (e.g. "Asia/Ho_Chi_Minh").
@@ -187,4 +187,38 @@ export function formatWallClock(
   }
   const millis = ((Math.floor(epochMs) % 1000) + 1000) % 1000;
   return `${base}.${String(millis).padStart(3, '0')}`;
+}
+
+/**
+ * Formats an epoch timestamp into 24-hour New York wall-clock time (`America/New_York`)
+ * along with its automatic DST timezone abbreviation (`EST` or `EDT`).
+ *
+ * @param epochMs - Epoch timestamp in milliseconds.
+ */
+export function formatNewYorkClock(epochMs: number): NewYorkClockInfo {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: NY_TIMEZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+    timeZoneName: 'short',
+  });
+  const parts = formatter.formatToParts(new Date(epochMs));
+  let hour = '00';
+  let minute = '00';
+  let second = '00';
+  let zoneAbbr = 'ET';
+
+  for (const part of parts) {
+    if (part.type === 'hour') hour = part.value;
+    else if (part.type === 'minute') minute = part.value;
+    else if (part.type === 'second') second = part.value;
+    else if (part.type === 'timeZoneName') zoneAbbr = part.value;
+  }
+
+  return {
+    timeText: `${hour}:${minute}:${second}`,
+    zoneAbbr,
+  };
 }

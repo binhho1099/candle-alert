@@ -8,6 +8,10 @@ fn default_theme() -> String {
     "dark".to_string()
 }
 
+fn default_true() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppSettings {
@@ -20,6 +24,8 @@ pub struct AppSettings {
     pub paused: bool,
     #[serde(default = "default_theme")]
     pub theme: String,
+    #[serde(default = "default_true")]
+    pub show_ny_clock: bool,
 }
 
 impl Default for AppSettings {
@@ -34,6 +40,7 @@ impl Default for AppSettings {
             debug_mode: false,
             paused: false,
             theme: default_theme(),
+            show_ny_clock: true,
         }
     }
 }

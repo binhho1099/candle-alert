@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatCountdown,
   formatCountdownPrecise,
+  formatNewYorkClock,
   formatWallClock,
   getNextCandleCloseMs,
   getRemainingMs,
@@ -138,5 +139,17 @@ describe('candleTime — core M5 / M15 / H1 boundaries (Asia/Ho_Chi_Minh)', () =
     expect(formatCountdownPrecise(remaining)).toBe('00:01.568');
     expect(pickHighestSeverity(['M5', 'M15'])).toBe('M15');
     expect(pickHighestSeverity(['M5', 'M15', 'H1'])).toBe('H1');
+  });
+
+  it('formats New York clock accurately across EST and EDT (DST)', () => {
+    // Winter (EST, UTC-5): 2026-12-11 21:30:15 +07:00 => 09:30:15 EST
+    const winter = formatNewYorkClock(epoch('2026-12-11T21:30:15+07:00'));
+    expect(winter.timeText).toBe('09:30:15');
+    expect(winter.zoneAbbr).toBe('EST');
+
+    // Summer (EDT, UTC-4): 2026-07-15 20:30:15 +07:00 => 09:30:15 EDT
+    const summer = formatNewYorkClock(epoch('2026-07-15T20:30:15+07:00'));
+    expect(summer.timeText).toBe('09:30:15');
+    expect(summer.zoneAbbr).toBe('EDT');
   });
 });

@@ -148,10 +148,83 @@ body,
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 6px 10px;
-  gap: 4px;
+  padding: 7px 8px;
+  gap: 6px;
   overflow-y: auto;
+}
+
+.widget-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.widget-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.widget-card-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.paused-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--accent-warn);
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+/* NY Clock Section */
+.ny-clock-card {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 9px;
+}
+
+.ny-clock-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ny-zone-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent-m5);
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+.ny-clock-time {
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.candle-card {
+  flex: 1;
+  justify-content: center;
 }
 
 .tf-list {
@@ -274,9 +347,6 @@ body,
 
 /* Debug Panel */
 .debug-panel {
-  margin-top: 4px;
-  padding-top: 5px;
-  border-top: 1px dashed var(--border-subtle);
   display: flex;
   flex-direction: column;
   gap: 3px;

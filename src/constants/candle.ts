@@ -27,7 +27,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
   debugMode: false,
   paused: false,
   theme: 'dark',
+  showNyClock: true,
 };
+
+export const NY_TIMEZONE = 'America/New_York';
 
 /**
  * Delays up to this threshold still fire the candle-close alert immediately

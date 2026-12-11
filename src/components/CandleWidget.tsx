@@ -4,6 +4,7 @@ import { startNativeDrag } from '../lib/tauriBridge';
 import type { AppSettings, CandleAlertEvent, SchedulerSnapshot } from '../types/candle';
 import { AlertBanner } from './AlertBanner';
 import { DebugOverlay } from './DebugOverlay';
+import { NyClockSection } from './NyClockSection';
 import { TimeframeRow } from './TimeframeRow';
 
 export interface CandleWidgetProps {
@@ -96,21 +97,34 @@ export function CandleWidget({
       </div>
 
       <div className="widget-body">
-        {activeAlert ? (
-          <AlertBanner alert={activeAlert} onDismiss={onDismissAlert} />
-        ) : enabledTimeframes.length === 0 ? (
-          <div className="empty-state">No timeframes enabled</div>
-        ) : (
-          <div className="tf-list">
-            {enabledTimeframes.map((tf) => {
-              const boundary = snapshot.boundaries[tf];
-              const isImminent = boundary.remainingMs <= 10_000 && !settings.paused;
-              return <TimeframeRow key={tf} boundary={boundary} isImminent={isImminent} />;
-            })}
-          </div>
-        )}
+        {settings.showNyClock && <NyClockSection nowMs={snapshot.nowMs} />}
 
-        {settings.debugMode && <DebugOverlay snapshot={snapshot} settings={settings} />}
+        <section className="widget-card candle-card" aria-label="Candle Countdowns">
+          <div className="widget-card-header">
+            <span className="widget-card-label">CANDLES</span>
+            {settings.paused && <span className="paused-badge">PAUSED</span>}
+          </div>
+
+          {activeAlert ? (
+            <AlertBanner alert={activeAlert} onDismiss={onDismissAlert} />
+          ) : enabledTimeframes.length === 0 ? (
+            <div className="empty-state">No timeframes enabled</div>
+          ) : (
+            <div className="tf-list">
+              {enabledTimeframes.map((tf) => {
+                const boundary = snapshot.boundaries[tf];
+                const isImminent = boundary.remainingMs <= 10_000 && !settings.paused;
+                return <TimeframeRow key={tf} boundary={boundary} isImminent={isImminent} />;
+              })}
+            </div>
+          )}
+        </section>
+
+        {settings.debugMode && (
+          <section className="widget-card debug-card" aria-label="Accuracy Debug">
+            <DebugOverlay snapshot={snapshot} settings={settings} />
+          </section>
+        )}
       </div>
     </div>
   );

@@ -184,13 +184,15 @@ export function App() {
   useEffect(() => {
     if (!isTauriRuntime()) return;
     if (showSettings) {
-      resizeWidgetWindow(280, 480).catch(() => {});
+      resizeWidgetWindow(288, 520).catch(() => {});
     } else if (settings.debugMode) {
-      resizeWidgetWindow(232, 268).catch(() => {});
+      const height = settings.showNyClock ? 330 : 286;
+      resizeWidgetWindow(244, height).catch(() => {});
     } else {
-      resizeWidgetWindow(224, 118).catch(() => {});
+      const height = settings.showNyClock ? 174 : 132;
+      resizeWidgetWindow(236, height).catch(() => {});
     }
-  }, [showSettings, settings.debugMode]);
+  }, [showSettings, settings.debugMode, settings.showNyClock]);
 
   useEffect(() => {
     if (!showSettings) return;

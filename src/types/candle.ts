@@ -21,6 +21,12 @@ export interface AppSettings {
   debugMode: boolean;
   paused: boolean;
   theme: ThemeMode;
+  showNyClock: boolean;
+}
+
+export interface NewYorkClockInfo {
+  timeText: string;
+  zoneAbbr: string;
 }
 
 export interface CandleBoundary {

@@ -112,6 +112,18 @@ export function SettingsPanel({
         </section>
 
         <section className="settings-section">
+          <h2 className="section-title">ICT Features</h2>
+          <label className="check-item">
+            <input
+              type="checkbox"
+              checked={settings.showNyClock}
+              onChange={(e) => onChange({ ...settings, showNyClock: e.target.checked })}
+            />
+            <span>New York Clock (EST / EDT)</span>
+          </label>
+        </section>
+
+        <section className="settings-section">
           <h2 className="section-title">Timeframes</h2>
           <div className="checkbox-row">
             {TIMEFRAMES.map((tf) => (
