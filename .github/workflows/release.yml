@@ -1,0 +1,79 @@
+name: Release Candle Alert
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-tauri:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ubuntu-22.04
+            args: ''
+          - platform: windows-latest
+            args: ''
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install Linux Tauri dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libssl-dev \
+            pkg-config
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run frontend and Rust tests
+        run: |
+          npm test
+          cargo test --manifest-path src-tauri/crates/candle-core/Cargo.toml
+
+      - name: Build and publish Tauri release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: 'Candle Alert v__VERSION__'
+          releaseBody: |
+            ## Downloads
+            - **Windows:** Download the `*-setup.exe` (recommended) or `.msi` installer below.
+            - **Ubuntu / Debian Linux:** Download the `.deb` package (`sudo apt install ./candle-alert_*.deb`) or the portable `.AppImage`.
+
+            > **Windows SmartScreen note:** Since this is an unsigned indie release, Windows may show a SmartScreen prompt on first launch — click **More info → Run anyway**.
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}

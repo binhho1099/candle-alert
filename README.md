@@ -1,51 +1,114 @@
-# Candle Alert — Desktop Floating Candle-Close Widget
+<div align="center">
 
-A lightweight Ubuntu Linux desktop application (Tauri v2 + React + TypeScript + Rust) with one purpose: **accurately notify you whenever a new M5, M15, or H1 candle closes**, without any trading analysis, signals, or bloat.
+# Candle Alert
 
-## Key Features
+**Lightweight Desktop Floating Candle-Close & ICT Session Widget for Windows & Ubuntu**
 
-- **Wall-clock accurate boundaries**: Always calculates absolute local-timezone candle-close timestamps (`:00/:05/:10` for M5, `:00/:15/:30/:45` for M15, `:00` for H1) — never accumulates `setInterval` drift.
-- **Native Rust scheduler**: Runs in a dedicated Rust thread immune to browser/WebView throttling when minimized or hidden.
-- **Combined simultaneous alerts**: Combines `M5 + M15` or `M5 + M15 + H1` into one single notification instead of three overlapping alarms.
-- **Distinct alert levels**: Light chime for M5, two-tone chime for M15, resonant three-tone chime for H1, plus optional per-timeframe pre-alerts (`10s / 30s / 60s`).
-- **Floating widget**: Compact `184×108`, frameless, always-on-top, draggable, resizable, remembers last screen position on restart.
-- **Ubuntu desktop integration**: System tray (`Show Widget`, `Settings`, `Pause Alerts`, `Resume Alerts`, `Quit`), XDG autostart (`~/.config/autostart/candle-alert.desktop`), and `timedatectl` NTP clock sync diagnostics.
-- **Developer accuracy mode**: Shows live millisecond system time, next exact candle boundaries, remaining ms, and expected-vs-actual trigger drift.
+[![Latest Release](https://img.shields.io/github/v/release/binhho1099/candle-alert?style=for-the-badge&color=0284c7&label=Download%20Latest)](https://github.com/binhho1099/candle-alert/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Ubuntu-1e293b?style=for-the-badge)](https://github.com/binhho1099/candle-alert/releases/latest)
+[![Stack](https://img.shields.io/badge/Tauri%20v2-React%20%2B%20Rust-f97316?style=for-the-badge)](https://v2.tauri.app/)
 
-## Prerequisites
+*Wall-clock accurate **M5 / M15 / H1** candle close alerts, **New York Clock (EST/EDT)**, **ICT Killzones**, and **ICT Macro Windows** — 100% offline, ultra-lightweight, zero trading bloat.*
 
-### Ubuntu 24.04 (Linux)
+[Download for Windows & Ubuntu](https://github.com/binhho1099/candle-alert/releases/latest) · [Features](#-features) · [Installation](#-download--install) · [Build from Source](#-development--build-from-source)
 
-Install the Tauri Linux system dev libraries once:
+</div>
+
+---
+
+## Download & Install
+
+Grab the latest pre-built installer directly from **[GitHub Releases](https://github.com/binhho1099/candle-alert/releases/latest)**:
+
+| Operating System | Recommended File | How to Install |
+| --- | --- | --- |
+| **Windows 10 / 11** | `Candle.Alert_*_x64-setup.exe` *(or `.msi`)* | Double-click to install & launch. |
+| **Ubuntu / Debian** | `candle-alert_*_amd64.deb` | Run `sudo apt install ./candle-alert_*.deb` |
+| **Linux (Portable)** | `candle-alert_*_amd64.AppImage` | `chmod +x candle-alert_*.AppImage && ./candle-alert_*.AppImage` |
+
+> **Windows SmartScreen note:** Because Candle Alert is an independent open-source app without a paid Code Signing certificate, Windows may show *"Windows protected your PC"* on first run. Click **More info → Run anyway** to proceed.
+
+---
+
+## Features
+
+### Wall-Clock Accurate Candle Alerts
+- **Zero drift:** Calculates exact local-timezone candle boundaries (`M5`, `M15`, `H1`) from absolute wall-clock time — never accumulates `setInterval` drift.
+- **Native Rust scheduler:** Runs on a dedicated Rust thread immune to WebView background throttling when minimized.
+- **Combined simultaneous alerts:** Merges overlapping closes (`M5 + M15`, `M5 + M15 + H1`) into a single alert prioritized by highest timeframe (`H1 > M15 > M5`).
+- **Distinct synthesized chimes:** Web Audio chimes (1 tone for M5, 2 tones for M15, 3 tones for H1) + configurable per-timeframe **pre-alerts** (`1–300s`) and volume slider.
+
+### ICT Trader Time Toolkit *(Toggleable in Settings)*
+All ICT windows are computed in **`America/New_York`** and automatically adjust for Daylight Saving Time (**EST ↔ EDT**):
+
+- **New York Clock:** Live `HH:MM:SS` NY clock with automatic `EST` / `EDT` badge.
+- **ICT Killzones:** Live active session & remaining countdown, or `Off Session` with countdown to the next session:
+  - **Asia:** `20:00 – 00:00 NY`
+  - **London:** `02:00 – 05:00 NY`
+  - **NY AM:** `09:30 – 11:00 NY`
+  - **NY PM:** `13:30 – 16:00 NY`
+- **ICT Macro Windows:** Tracks the 9 standard ICT algorithmic delivery windows (`London`, `NY AM`, `NY Lunch`, `NY PM`, `NY Close`) with `ACTIVE` countdown and `SOON` highlight (≤ 10 min before start).
+
+### Clean Floating Desktop Experience
+- **Dark & Light Mode:** 1-click toggle (`☀` / `☾`) right on the widget header or in Settings.
+- **Always-on-Top:** Stays visible above TradingView/charts (automatically selects XWayland on Ubuntu GNOME Wayland so Always-on-Top works out of the box).
+- **Normal Desktop Controls:** Appears on Dock/Taskbar (`Alt+Tab`), `–` minimizes cleanly while alerts keep running, `✕` exits cleanly, plus System Tray controls (`Show Widget`, `Settings`, `Pause/Resume`, `Quit`).
+- **System Integration:** Optional **Start with system** (Windows Registry / Linux XDG autostart) and **NTP Clock Diagnostics** (`w32tm` on Windows / `timedatectl` on Linux).
+
+---
+
+## Publishing a New Release (Maintainer)
+
+Whenever you finish an update and want GitHub to automatically build and publish new **Windows (`.exe`/`.msi`)** and **Ubuntu (`.deb`/`.AppImage`)** installers:
+
+1. Update `"version"` in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml` (e.g., `1.0.1`).
+2. Commit and push a matching git tag:
 
 ```bash
-sudo apt update && sudo apt install -y \
-  libwebkit2gtk-4.1-dev \
-  libgtk-3-dev \
-  libayatana-appindicator3-dev \
-  librsvg2-dev \
-  libssl-dev \
-  pkg-config
+git commit -am "Release v1.0.1"
+git tag v1.0.1
+git push origin main --tags
 ```
 
-### Windows 10 / 11
+GitHub Actions (`.github/workflows/release.yml`) will automatically run tests, build installers for both Windows and Ubuntu, and publish them to **Releases → Latest** (~5–10 minutes).
 
-- **Node.js 20+** and **Rust** (`rustup` with MSVC toolchain)
-- **Microsoft C++ Build Tools** (Desktop development with C++)
-- **WebView2 Runtime** (pre-installed on Windows 11 and modern Windows 10)
+---
 
-## Running & Building
+## Development & Build from Source
 
-Make sure Node 20+ and Rust (`cargo`) are on your `PATH`:
+<details>
+<summary>Click to expand local setup & build commands</summary>
+
+### Prerequisites
+
+- **All platforms:** Node.js **20+** and Rust (`cargo` / `rustc`)
+- **Ubuntu 22.04 / 24.04:**
+  ```bash
+  sudo apt update && sudo apt install -y \
+    libwebkit2gtk-4.1-dev \
+    libgtk-3-dev \
+    libayatana-appindicator3-dev \
+    librsvg2-dev \
+    libssl-dev \
+    pkg-config
+  ```
+- **Windows 10 / 11:** Microsoft C++ Build Tools (Desktop development with C++) & WebView2 Runtime.
+
+### Commands
 
 ```bash
-# 1. Run automated timing & scheduler tests (TypeScript + Rust)
+# Install frontend dependencies
+npm install
+
+# Run automated timing, ICT session & scheduler tests
 npm test
 cargo test --manifest-path src-tauri/crates/candle-core/Cargo.toml
 
-# 2. Run in development mode (opens the floating desktop widget)
+# Run desktop app in development mode
 npm run tauri dev
 
-# 3. Build native installers (.deb / AppImage on Ubuntu, .exe NSIS / .msi on Windows)
+# Build native installers for your current OS
 npm run tauri build
 ```
+
+</details>
