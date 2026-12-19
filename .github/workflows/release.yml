@@ -70,12 +70,12 @@ jobs:
           releaseName: "Candle Alert v__VERSION__"
           releaseBody: |
             ## Direct Downloads
-            - **Windows (Recommended — Installer ZIP):** [Candle-Alert-Windows-Setup.zip](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.zip)
-            - **Windows (Portable ZIP — No Install):** [Candle-Alert-Windows-Portable.zip](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Portable.zip)
-            - **Ubuntu / Debian:** [Candle-Alert-Ubuntu.deb](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Ubuntu.deb)
-            - **Linux Portable:** [Candle-Alert-Linux.AppImage](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Linux.AppImage)
+            - **Windows Installer (`.msi` — Recommended):** [Candle-Alert-Windows-Setup.msi](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.msi)
+            - **Windows Portable (`.zip` — No Install):** [Candle-Alert-Windows-Portable.zip](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Portable.zip)
+            - **Ubuntu / Debian (`.deb`):** [Candle-Alert-Ubuntu.deb](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Ubuntu.deb)
+            - **Linux Portable (`.AppImage`):** [Candle-Alert-Linux.AppImage](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Linux.AppImage)
 
-            > **Windows tip (Unsigned open-source app):** Before extracting the `.zip`, right-click it → **Properties** → check **Unblock** → **OK**, then extract and run. If SmartScreen still appears, click **More info → Run anyway**.
+            > **Windows SmartScreen note:** Until SignPath Foundation code signing is active, Windows may display *"Windows protected your PC"* on first install — click **More info → Run anyway** to continue.
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
@@ -124,9 +124,11 @@ jobs:
           Set-Content -Path "win-portable-pkg/README-INSTALL.txt" -Value $installNote -Encoding UTF8
           Compress-Archive -Path "win-portable-pkg/*" -DestinationPath "Candle-Alert-Windows-Portable.zip" -Force
 
+          Copy-Item $msi.FullName "Candle-Alert-Windows-Setup.msi"
           Copy-Item $exe.FullName "Candle-Alert-Windows-Setup.exe"
 
           $files = @(
+            "Candle-Alert-Windows-Setup.msi",
             "Candle-Alert-Windows-Setup.zip",
             "Candle-Alert-Windows-Portable.zip",
             "Candle-Alert-Windows-Setup.exe"
@@ -138,6 +140,7 @@ jobs:
           Set-Content -Path "SHA256SUMS-windows.txt" -Value $checksums -Encoding UTF8
 
           gh release upload $tag `
+            "Candle-Alert-Windows-Setup.msi" `
             "Candle-Alert-Windows-Setup.zip" `
             "Candle-Alert-Windows-Portable.zip" `
             "Candle-Alert-Windows-Setup.exe" `
