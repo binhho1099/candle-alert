@@ -14,6 +14,17 @@ export interface TimeframeSettings {
   preAlertSeconds: number;
 }
 
+export type KillzoneTone = 'asia' | 'london' | 'ny-am' | 'ny-pm';
+
+export interface IctKillzoneConfig {
+  id: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  tone: KillzoneTone;
+  enabled: boolean;
+}
+
 export interface IctMacroConfig {
   id: string;
   name: string;
@@ -34,6 +45,7 @@ export interface AppSettings {
   showNyClock: boolean;
   showKillzones: boolean;
   showMacros: boolean;
+  killzones: IctKillzoneConfig[];
   macros: IctMacroConfig[];
 }
 
@@ -42,21 +54,21 @@ export interface NewYorkClockInfo {
   zoneAbbr: string;
 }
 
-export type IctSessionId = 'london' | 'ny-am' | 'ny-pm' | 'asia';
-
 export interface IctSessionDefinition {
-  id: IctSessionId;
+  id: string;
   name: string;
   windowLabel: string;
   startMinutes: number;
   endMinutes: number;
+  tone: KillzoneTone;
+  wrapsMidnight: boolean;
 }
 
 export interface IctKillzoneStatus {
   activeSession: IctSessionDefinition | null;
   remainingSeconds: number | null;
-  nextSession: IctSessionDefinition;
-  nextStartsInSeconds: number;
+  nextSession: IctSessionDefinition | null;
+  nextStartsInSeconds: number | null;
 }
 
 export interface IctMacroDefinition {

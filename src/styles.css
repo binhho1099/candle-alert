@@ -1098,3 +1098,211 @@ body,
   width: 100%;
   border-style: dashed;
 }
+
+.kz-manage-item {
+  border-left-color: var(--kz-accent);
+}
+
+.kz-manage-item:hover {
+  border-color: color-mix(in srgb, var(--kz-accent) 45%, transparent);
+  border-left-color: var(--kz-accent);
+}
+
+.kz-manage-item--off {
+  border-left-color: var(--border-subtle);
+}
+
+.kz-manage-item--off .macro-manage-info {
+  opacity: 0.48;
+}
+
+.toggle-switch--sm {
+  width: 28px;
+  height: 16px;
+}
+
+.toggle-switch--sm .toggle-switch-thumb {
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+}
+
+.toggle-switch--sm.toggle-switch--on .toggle-switch-thumb {
+  transform: translateX(12px);
+}
+
+.kz-item-switch.toggle-switch--on {
+  background: var(--kz-accent);
+  border-color: var(--kz-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--kz-accent) 36%, transparent);
+}
+
+.kz-item-switch:hover:not(:disabled) {
+  border-color: var(--kz-accent);
+}
+
+.kz-tone-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.kz-tone-dot {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: var(--kz-accent);
+  cursor: pointer;
+  opacity: 0.72;
+  transition: transform 120ms ease, opacity 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+
+.kz-tone-dot:hover {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.kz-tone-dot--active {
+  opacity: 1;
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--kz-accent) 40%, transparent);
+  transform: scale(1.1);
+}
+
+/* Unified Settings Rows & Grouped Boxes */
+.section-hint-pill {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+
+.switch-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setting-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 2px;
+}
+
+.switch-group-list .setting-switch-row + .setting-switch-row {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 6px;
+  margin-top: 2px;
+}
+
+.setting-row-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.setting-row-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.setting-row-label--warn {
+  color: var(--accent-warn);
+  font-weight: 600;
+}
+
+.setting-row-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.toggle-switch--warn.toggle-switch--on {
+  background: var(--accent-warn);
+  border-color: var(--accent-warn);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent-warn) 35%, transparent);
+}
+
+/* Merged Candles & Pre-alert Box */
+.tf-config-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tf-config-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  transition: opacity 150ms ease, border-color 140ms ease;
+}
+
+.tf-config-row--off {
+  opacity: 0.55;
+}
+
+.tf-config-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tf-config-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.prealert-chip {
+  appearance: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.prealert-chip--on {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--accent-m5);
+  color: var(--accent-m5);
+}
+
+.prealert-chip:hover:not(:disabled) {
+  border-color: var(--accent-m5);
+  color: var(--text-primary);
+}
+
+.prealert-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.diagnostics-subcard {
+  margin-top: 4px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

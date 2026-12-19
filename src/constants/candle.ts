@@ -1,8 +1,9 @@
 import type {
   AlertSeverity,
   AppSettings,
+  IctKillzoneConfig,
   IctMacroConfig,
-  IctSessionDefinition,
+  KillzoneTone,
   SoundPreset,
   Timeframe,
 } from '../types/candle';
@@ -20,6 +21,52 @@ export const TIMEFRAME_RANK: Readonly<Record<Timeframe, number>> = {
   M15: 2,
   H1: 3,
 };
+
+export const MAX_CUSTOM_KILLZONES = 6;
+
+export const KILLZONE_NAME_MAX_LENGTH = 20;
+
+export const KILLZONE_TONE_OPTIONS: readonly { id: KillzoneTone; label: string }[] = [
+  { id: 'london', label: 'Green' },
+  { id: 'ny-am', label: 'Orange' },
+  { id: 'ny-pm', label: 'Purple' },
+  { id: 'asia', label: 'Blue' },
+];
+
+export const DEFAULT_KILLZONES: readonly IctKillzoneConfig[] = [
+  {
+    id: 'london',
+    name: 'London',
+    startTime: '02:00',
+    endTime: '05:00',
+    tone: 'london',
+    enabled: true,
+  },
+  {
+    id: 'ny-am',
+    name: 'NY AM',
+    startTime: '09:30',
+    endTime: '11:00',
+    tone: 'ny-am',
+    enabled: true,
+  },
+  {
+    id: 'ny-pm',
+    name: 'NY PM',
+    startTime: '13:30',
+    endTime: '16:00',
+    tone: 'ny-pm',
+    enabled: true,
+  },
+  {
+    id: 'asia',
+    name: 'Asia',
+    startTime: '20:00',
+    endTime: '00:00',
+    tone: 'asia',
+    enabled: true,
+  },
+];
 
 export const MAX_CUSTOM_MACROS = 5;
 
@@ -57,41 +104,11 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showNyClock: true,
   showKillzones: true,
   showMacros: true,
+  killzones: DEFAULT_KILLZONES.map((kz) => ({ ...kz })),
   macros: DEFAULT_MACROS.map((macro) => ({ ...macro })),
 };
 
 export const NY_TIMEZONE = 'America/New_York';
-
-export const ICT_KILLZONES: readonly IctSessionDefinition[] = [
-  {
-    id: 'london',
-    name: 'London',
-    windowLabel: '02:00–05:00',
-    startMinutes: 2 * 60,
-    endMinutes: 5 * 60,
-  },
-  {
-    id: 'ny-am',
-    name: 'NY AM',
-    windowLabel: '09:30–11:00',
-    startMinutes: 9 * 60 + 30,
-    endMinutes: 11 * 60,
-  },
-  {
-    id: 'ny-pm',
-    name: 'NY PM',
-    windowLabel: '13:30–16:00',
-    startMinutes: 13 * 60 + 30,
-    endMinutes: 16 * 60,
-  },
-  {
-    id: 'asia',
-    name: 'Asia',
-    windowLabel: '20:00–00:00',
-    startMinutes: 20 * 60,
-    endMinutes: 24 * 60,
-  },
-];
 
 export const MACRO_IMMINENT_SECONDS = 10 * 60;
 

@@ -1,6 +1,8 @@
 import {
   DEFAULT_SETTINGS,
+  KILLZONE_NAME_MAX_LENGTH,
   MACRO_NAME_MAX_LENGTH,
+  MAX_CUSTOM_KILLZONES,
   MAX_CUSTOM_MACROS,
   SETTINGS_STORAGE_KEY,
 } from '../constants/candle';
@@ -8,11 +10,12 @@ import type {
   AppSettings,
   CandleAlertEvent,
   ClockDiagnostics,
+  IctKillzoneConfig,
   IctMacroConfig,
   SchedulerSnapshot,
 } from '../types/candle';
 import { getLocalTimeZone } from './candleTime';
-import { parseTimeToMinutes } from './ictSessions';
+import { isKillzoneTone, parseTimeToMinutes } from './ictSessions';
 
 /**
  * Checks whether the frontend is running inside a Tauri desktop runtime.
@@ -170,8 +173,42 @@ function cloneDefaultSettings(): AppSettings {
       M15: { ...DEFAULT_SETTINGS.timeframes.M15 },
       H1: { ...DEFAULT_SETTINGS.timeframes.H1 },
     },
+    killzones: DEFAULT_SETTINGS.killzones.map((kz) => ({ ...kz })),
     macros: DEFAULT_SETTINGS.macros.map((macro) => ({ ...macro })),
   };
+}
+
+/**
+ * Sanitizes persisted custom killzone items, enforcing count, name length, tone, and valid NY times.
+ *
+ * @param items - Raw killzone array loaded from persisted settings.
+ */
+function sanitizeKillzones(items: unknown): IctKillzoneConfig[] | null {
+  if (!Array.isArray(items)) return null;
+  const result: IctKillzoneConfig[] = [];
+
+  for (let i = 0; i < items.length && result.length < MAX_CUSTOM_KILLZONES; i += 1) {
+    const raw = items[i] as Partial<IctKillzoneConfig> | null;
+    if (!raw || typeof raw !== 'object') continue;
+    const name =
+      typeof raw.name === 'string' ? raw.name.trim().slice(0, KILLZONE_NAME_MAX_LENGTH) : '';
+    const startTime = typeof raw.startTime === 'string' ? raw.startTime.trim() : '';
+    const endTime = typeof raw.endTime === 'string' ? raw.endTime.trim() : '';
+    const startMin = parseTimeToMinutes(startTime);
+    const endMin = parseTimeToMinutes(endTime);
+    if (!name || startMin === null || endMin === null || startMin === endMin) continue;
+
+    result.push({
+      id: typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : `kz-${i + 1}`,
+      name,
+      startTime,
+      endTime,
+      tone: isKillzoneTone(raw.tone) ? raw.tone : 'ny-am',
+      enabled: raw.enabled !== false,
+    });
+  }
+
+  return result;
 }
 
 /**
@@ -211,6 +248,7 @@ function sanitizeMacros(items: unknown): IctMacroConfig[] | null {
  */
 function mergeSettings(partial: Partial<AppSettings>): AppSettings {
   const base = cloneDefaultSettings();
+  const sanitizedKillzones = sanitizeKillzones(partial.killzones);
   const sanitizedMacros = sanitizeMacros(partial.macros);
   return {
     ...base,
@@ -220,6 +258,7 @@ function mergeSettings(partial: Partial<AppSettings>): AppSettings {
       M15: { ...base.timeframes.M15, ...(partial.timeframes?.M15 ?? {}) },
       H1: { ...base.timeframes.H1, ...(partial.timeframes?.H1 ?? {}) },
     },
+    killzones: sanitizedKillzones !== null ? sanitizedKillzones : base.killzones,
     macros: sanitizedMacros !== null ? sanitizedMacros : base.macros,
   };
 }

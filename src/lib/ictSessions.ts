@@ -1,16 +1,21 @@
 import {
+  DEFAULT_KILLZONES,
   DEFAULT_MACROS,
-  ICT_KILLZONES,
+  KILLZONE_NAME_MAX_LENGTH,
   MACRO_IMMINENT_SECONDS,
   MACRO_NAME_MAX_LENGTH,
+  MAX_CUSTOM_KILLZONES,
   MAX_CUSTOM_MACROS,
   NY_TIMEZONE,
 } from '../constants/candle';
 import type {
+  IctKillzoneConfig,
   IctKillzoneStatus,
   IctMacroConfig,
   IctMacroDefinition,
   IctMacroStatus,
+  IctSessionDefinition,
+  KillzoneTone,
 } from '../types/candle';
 
 /**
@@ -42,35 +47,140 @@ export function getNewYorkSecondsOfDay(epochMs: number): number {
 }
 
 /**
+ * Validates a user-edited killzone draft before saving.
+ * Allows overnight sessions (e.g. `20:00–00:00` or `22:00–01:00`) as long as start != end.
+ * Returns a human-readable error message, or `null` when valid.
+ *
+ * @param draft - Candidate killzone `{ name, startTime, endTime }`.
+ */
+export function validateKillzoneDraft(draft: {
+  name: string;
+  startTime: string;
+  endTime: string;
+}): string | null {
+  const trimmedName = draft.name.trim();
+  if (trimmedName.length === 0) {
+    return 'Killzone name is required.';
+  }
+  if (trimmedName.length > KILLZONE_NAME_MAX_LENGTH) {
+    return `Name must be at most ${KILLZONE_NAME_MAX_LENGTH} characters.`;
+  }
+
+  const startMinutes = parseTimeToMinutes(draft.startTime);
+  const endMinutes = parseTimeToMinutes(draft.endTime);
+  if (startMinutes === null || endMinutes === null) {
+    return 'Enter valid start and end times (HH:MM).';
+  }
+  if (startMinutes === endMinutes) {
+    return 'End time must differ from start time.';
+  }
+
+  return null;
+}
+
+/**
+ * Checks whether a value is a supported killzone accent tone.
+ *
+ * @param value - Candidate tone string.
+ */
+export function isKillzoneTone(value: unknown): value is KillzoneTone {
+  return value === 'asia' || value === 'london' || value === 'ny-am' || value === 'ny-pm';
+}
+
+/**
+ * Normalizes, caps (at `MAX_CUSTOM_KILLZONES`), and chronologically sorts user killzone configs
+ * into runtime `IctSessionDefinition` entries. Supports overnight windows crossing midnight.
+ *
+ * @param configs - Configured killzone items from AppSettings.
+ */
+export function normalizeKillzoneConfigs(
+  configs: readonly IctKillzoneConfig[],
+): IctSessionDefinition[] {
+  const normalized: IctSessionDefinition[] = [];
+
+  for (const cfg of configs) {
+    if (normalized.length >= MAX_CUSTOM_KILLZONES) break;
+    if (cfg.enabled === false) continue;
+    const trimmedName = cfg.name.trim().slice(0, KILLZONE_NAME_MAX_LENGTH);
+    const startMinutes = parseTimeToMinutes(cfg.startTime);
+    const endMinutes = parseTimeToMinutes(cfg.endTime);
+
+    if (!trimmedName || startMinutes === null || endMinutes === null || startMinutes === endMinutes) {
+      continue;
+    }
+
+    normalized.push({
+      id: cfg.id,
+      name: trimmedName,
+      windowLabel: `${cfg.startTime.trim()}–${cfg.endTime.trim()}`,
+      startMinutes,
+      endMinutes,
+      tone: isKillzoneTone(cfg.tone) ? cfg.tone : 'ny-am',
+      wrapsMidnight: endMinutes < startMinutes,
+    });
+  }
+
+  normalized.sort((a, b) => a.startMinutes - b.startMinutes || a.endMinutes - b.endMinutes);
+  return normalized;
+}
+
+/**
  * Evaluates which ICT Killzone/session is currently active in New York time (`America/New_York`),
  * how much time remains in it, and which session starts next with its countdown.
+ * Supports both same-day and midnight-crossing sessions (e.g. `20:00–00:00`, `22:00–01:00`).
  *
  * @param epochMs - Current epoch timestamp in milliseconds.
+ * @param killzones - Optional custom killzone list; defaults to `DEFAULT_KILLZONES`.
  */
-export function getIctKillzoneStatus(epochMs: number): IctKillzoneStatus {
+export function getIctKillzoneStatus(
+  epochMs: number,
+  killzones: readonly IctKillzoneConfig[] = DEFAULT_KILLZONES,
+): IctKillzoneStatus {
+  const activeList = normalizeKillzoneConfigs(killzones);
+  if (activeList.length === 0) {
+    return {
+      activeSession: null,
+      remainingSeconds: null,
+      nextSession: null,
+      nextStartsInSeconds: null,
+    };
+  }
+
   const secondsInDay = 24 * 3600;
   const nowSec = getNewYorkSecondsOfDay(epochMs);
 
-  for (let i = 0; i < ICT_KILLZONES.length; i += 1) {
-    const session = ICT_KILLZONES[i];
+  for (let i = 0; i < activeList.length; i += 1) {
+    const session = activeList[i];
     const startSec = session.startMinutes * 60;
     const endSec = session.endMinutes * 60;
 
-    if (nowSec >= startSec && nowSec < endSec) {
-      const nextSession = ICT_KILLZONES[(i + 1) % ICT_KILLZONES.length];
+    const isActive = session.wrapsMidnight
+      ? nowSec >= startSec || nowSec < endSec
+      : nowSec >= startSec && nowSec < endSec;
+
+    if (isActive) {
+      const remainingSeconds = session.wrapsMidnight
+        ? nowSec >= startSec
+          ? secondsInDay - nowSec + endSec
+          : endSec - nowSec
+        : endSec - nowSec;
+
+      const nextSession =
+        activeList.find((item) => item.startMinutes * 60 > nowSec) ?? activeList[0];
       const nextStartSec = nextSession.startMinutes * 60;
-      const nextStartsInSeconds = (nextStartSec - nowSec + secondsInDay) % secondsInDay;
+      const nextStartsInSeconds =
+        nextStartSec > nowSec ? nextStartSec - nowSec : nextStartSec - nowSec + secondsInDay;
 
       return {
         activeSession: session,
-        remainingSeconds: endSec - nowSec,
+        remainingSeconds,
         nextSession,
         nextStartsInSeconds,
       };
     }
   }
 
-  const upcoming = ICT_KILLZONES.find((session) => session.startMinutes * 60 > nowSec) ?? ICT_KILLZONES[0];
+  const upcoming = activeList.find((session) => session.startMinutes * 60 > nowSec) ?? activeList[0];
   const upcomingStartSec = upcoming.startMinutes * 60;
   const nextStartsInSeconds = (upcomingStartSec - nowSec + secondsInDay) % secondsInDay;
 

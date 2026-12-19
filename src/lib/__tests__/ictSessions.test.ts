@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { IctMacroConfig } from '../../types/candle';
+import type { IctKillzoneConfig, IctMacroConfig } from '../../types/candle';
 import {
   formatCompactDuration,
   formatSessionDuration,
   getIctKillzoneStatus,
   getIctMacroStatus,
+  normalizeKillzoneConfigs,
   normalizeMacroConfigs,
+  validateKillzoneDraft,
   validateMacroDraft,
 } from '../ictSessions';
 
@@ -25,7 +27,7 @@ describe('ictSessions — New York ICT Killzones', () => {
 
     expect(status.activeSession?.id).toBe('ny-am');
     expect(formatSessionDuration(status.remainingSeconds ?? 0)).toBe('01:14:30');
-    expect(status.nextSession.id).toBe('ny-pm');
+    expect(status.nextSession?.id).toBe('ny-pm');
   });
 
   it('reports Off Session during NY Lunch (12:20 EDT) and points to NY PM at 13:30', () => {
@@ -34,8 +36,8 @@ describe('ictSessions — New York ICT Killzones', () => {
 
     expect(status.activeSession).toBeNull();
     expect(status.remainingSeconds).toBeNull();
-    expect(status.nextSession.id).toBe('ny-pm');
-    expect(formatSessionDuration(status.nextStartsInSeconds)).toBe('01:10:00');
+    expect(status.nextSession?.id).toBe('ny-pm');
+    expect(formatSessionDuration(status.nextStartsInSeconds ?? 0)).toBe('01:10:00');
   });
 
   it('reports Off Session between London and NY AM with countdown to NY AM (09:30)', () => {
@@ -43,8 +45,8 @@ describe('ictSessions — New York ICT Killzones', () => {
     const status = getIctKillzoneStatus(epoch('2026-12-11T08:00:00-05:00'));
 
     expect(status.activeSession).toBeNull();
-    expect(status.nextSession.id).toBe('ny-am');
-    expect(formatSessionDuration(status.nextStartsInSeconds)).toBe('01:30:00');
+    expect(status.nextSession?.id).toBe('ny-am');
+    expect(formatSessionDuration(status.nextStartsInSeconds ?? 0)).toBe('01:30:00');
   });
 
   it('wraps cleanly across midnight (00:30 NY -> Off Session, next London at 02:00)', () => {
@@ -52,8 +54,8 @@ describe('ictSessions — New York ICT Killzones', () => {
     const status = getIctKillzoneStatus(epoch('2026-12-11T00:30:00-05:00'));
 
     expect(status.activeSession).toBeNull();
-    expect(status.nextSession.id).toBe('london');
-    expect(formatSessionDuration(status.nextStartsInSeconds)).toBe('01:30:00');
+    expect(status.nextSession?.id).toBe('london');
+    expect(formatSessionDuration(status.nextStartsInSeconds ?? 0)).toBe('01:30:00');
   });
 
   it('detects active Asia Killzone late evening up to midnight', () => {
@@ -62,7 +64,57 @@ describe('ictSessions — New York ICT Killzones', () => {
 
     expect(status.activeSession?.id).toBe('asia');
     expect(formatSessionDuration(status.remainingSeconds ?? 0)).toBe('00:45:00');
-    expect(status.nextSession.id).toBe('london');
+    expect(status.nextSession?.id).toBe('london');
+  });
+
+  it('supports custom overnight killzones (e.g. 22:00-01:00) and caps at 6 items', () => {
+    const custom: IctKillzoneConfig[] = [
+      { id: 'k1', name: 'Overnight', startTime: '22:00', endTime: '01:00', tone: 'asia', enabled: true },
+      { id: 'k2', name: 'London', startTime: '02:00', endTime: '05:00', tone: 'london', enabled: true },
+      { id: 'k3', name: 'NY AM', startTime: '09:30', endTime: '11:00', tone: 'ny-am', enabled: true },
+      { id: 'k4', name: 'NY Lunch', startTime: '12:00', endTime: '13:00', tone: 'ny-pm', enabled: true },
+      { id: 'k5', name: 'NY PM', startTime: '13:30', endTime: '16:00', tone: 'ny-pm', enabled: true },
+      { id: 'k6', name: 'After', startTime: '17:00', endTime: '18:00', tone: 'asia', enabled: true },
+      { id: 'k7', name: 'Ignored 7th', startTime: '19:00', endTime: '20:00', tone: 'asia', enabled: true },
+    ];
+
+    expect(normalizeKillzoneConfigs(custom)).toHaveLength(6);
+
+    const lateNight = getIctKillzoneStatus(epoch('2026-12-11T23:00:00-05:00'), custom);
+    expect(lateNight.activeSession?.id).toBe('k1');
+    expect(formatSessionDuration(lateNight.remainingSeconds ?? 0)).toBe('02:00:00');
+
+    const afterMidnight = getIctKillzoneStatus(epoch('2026-12-11T00:15:00-05:00'), custom);
+    expect(afterMidnight.activeSession?.id).toBe('k1');
+    expect(formatSessionDuration(afterMidnight.remainingSeconds ?? 0)).toBe('00:45:00');
+  });
+
+  it('skips individually disabled killzone sessions when evaluating status', () => {
+    const withDisabled: IctKillzoneConfig[] = [
+      { id: 'ny-am', name: 'NY AM', startTime: '09:30', endTime: '11:00', tone: 'ny-am', enabled: false },
+      { id: 'ny-pm', name: 'NY PM', startTime: '13:30', endTime: '16:00', tone: 'ny-pm', enabled: true },
+    ];
+
+    // 09:45 EST -> NY AM is disabled, so Off Session with next = NY PM
+    const status = getIctKillzoneStatus(epoch('2026-12-11T09:45:00-05:00'), withDisabled);
+    expect(status.activeSession).toBeNull();
+    expect(status.nextSession?.id).toBe('ny-pm');
+  });
+
+  it('validates custom killzone drafts and handles empty list', () => {
+    expect(validateKillzoneDraft({ name: '', startTime: '02:00', endTime: '05:00' })).toContain(
+      'required',
+    );
+    expect(
+      validateKillzoneDraft({ name: 'Same Time', startTime: '09:30', endTime: '09:30' }),
+    ).toContain('differ');
+    expect(
+      validateKillzoneDraft({ name: 'Asia', startTime: '20:00', endTime: '00:00' }),
+    ).toBeNull();
+
+    const empty = getIctKillzoneStatus(epoch('2026-12-11T10:00:00-05:00'), []);
+    expect(empty.activeSession).toBeNull();
+    expect(empty.nextSession).toBeNull();
   });
 });
 

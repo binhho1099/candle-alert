@@ -18,6 +18,55 @@ fn default_true() -> bool {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct IctKillzoneConfig {
+    pub id: String,
+    pub name: String,
+    pub start_time: String,
+    pub end_time: String,
+    pub tone: String,
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+}
+
+fn default_killzones() -> Vec<IctKillzoneConfig> {
+    vec![
+        IctKillzoneConfig {
+            id: "london".to_string(),
+            name: "London".to_string(),
+            start_time: "02:00".to_string(),
+            end_time: "05:00".to_string(),
+            tone: "london".to_string(),
+            enabled: true,
+        },
+        IctKillzoneConfig {
+            id: "ny-am".to_string(),
+            name: "NY AM".to_string(),
+            start_time: "09:30".to_string(),
+            end_time: "11:00".to_string(),
+            tone: "ny-am".to_string(),
+            enabled: true,
+        },
+        IctKillzoneConfig {
+            id: "ny-pm".to_string(),
+            name: "NY PM".to_string(),
+            start_time: "13:30".to_string(),
+            end_time: "16:00".to_string(),
+            tone: "ny-pm".to_string(),
+            enabled: true,
+        },
+        IctKillzoneConfig {
+            id: "asia".to_string(),
+            name: "Asia".to_string(),
+            start_time: "20:00".to_string(),
+            end_time: "00:00".to_string(),
+            tone: "asia".to_string(),
+            enabled: true,
+        },
+    ]
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct IctMacroConfig {
     pub id: String,
     pub name: String,
@@ -62,6 +111,8 @@ pub struct AppSettings {
     pub show_killzones: bool,
     #[serde(default = "default_true")]
     pub show_macros: bool,
+    #[serde(default = "default_killzones")]
+    pub killzones: Vec<IctKillzoneConfig>,
     #[serde(default = "default_macros")]
     pub macros: Vec<IctMacroConfig>,
 }
@@ -82,6 +133,7 @@ impl Default for AppSettings {
             show_ny_clock: true,
             show_killzones: true,
             show_macros: true,
+            killzones: default_killzones(),
             macros: default_macros(),
         }
     }

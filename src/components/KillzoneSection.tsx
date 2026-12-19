@@ -1,21 +1,43 @@
 import { formatSessionDuration, getIctKillzoneStatus } from '../lib/ictSessions';
+import type { IctKillzoneConfig } from '../types/candle';
 
 export interface KillzoneSectionProps {
   nowMs: number;
+  killzones: readonly IctKillzoneConfig[];
 }
 
 /**
  * Framed ICT Killzone / Session card showing the active New York session and its remaining
  * duration, or an "Off Session" state with countdown to the upcoming session.
  *
- * @param props - Component props `{ nowMs }`.
+ * @param props - Component props `{ nowMs, killzones }`.
  */
-export function KillzoneSection({ nowMs }: KillzoneSectionProps) {
-  const status = getIctKillzoneStatus(nowMs);
-  const nextStartLabel = status.nextSession.windowLabel.split('–')[0];
+export function KillzoneSection({ nowMs, killzones }: KillzoneSectionProps) {
+  const status = getIctKillzoneStatus(nowMs, killzones);
+
+  if (!status.activeSession && !status.nextSession) {
+    return (
+      <section className="widget-card killzone-card killzone-card--off" aria-label="ICT Killzone Status">
+        <div className="widget-card-header">
+          <span className="widget-card-label">KILLZONE</span>
+          <span className="kz-badge kz-badge--off">EMPTY</span>
+        </div>
+
+        <div className="kz-main-row">
+          <span className="kz-name kz-name--off">No Killzones Configured</span>
+        </div>
+
+        <div className="kz-next-row">
+          <span className="kz-next-label">Add up to 6 NY killzones in Settings</span>
+        </div>
+      </section>
+    );
+  }
+
+  const nextStartLabel = status.nextSession ? status.nextSession.windowLabel.split('–')[0] : '';
 
   if (status.activeSession) {
-    const toneClass = `kz-tone--${status.activeSession.id}`;
+    const toneClass = `kz-tone--${status.activeSession.tone}`;
     const remainingText = formatSessionDuration(status.remainingSeconds ?? 0);
 
     return (
@@ -36,11 +58,13 @@ export function KillzoneSection({ nowMs }: KillzoneSectionProps) {
           <span className="kz-countdown">{remainingText}</span>
         </div>
 
-        <div className="kz-next-row">
-          <span className="kz-next-label">
-            Next: {status.nextSession.name} ({nextStartLabel})
-          </span>
-        </div>
+        {status.nextSession && (
+          <div className="kz-next-row">
+            <span className="kz-next-label">
+              Next: {status.nextSession.name} ({nextStartLabel})
+            </span>
+          </div>
+        )}
       </section>
     );
   }
@@ -56,12 +80,14 @@ export function KillzoneSection({ nowMs }: KillzoneSectionProps) {
         <span className="kz-name kz-name--off">Off Session</span>
       </div>
 
-      <div className="kz-next-row">
-        <span className="kz-next-label">
-          Next: {status.nextSession.name} ({nextStartLabel})
-        </span>
-        <span className="kz-next-eta">in {formatSessionDuration(status.nextStartsInSeconds)}</span>
-      </div>
+      {status.nextSession && status.nextStartsInSeconds !== null && (
+        <div className="kz-next-row">
+          <span className="kz-next-label">
+            Next: {status.nextSession.name} ({nextStartLabel})
+          </span>
+          <span className="kz-next-eta">in {formatSessionDuration(status.nextStartsInSeconds)}</span>
+        </div>
+      )}
     </section>
   );
 }
