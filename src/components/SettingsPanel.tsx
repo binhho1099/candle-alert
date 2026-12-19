@@ -28,6 +28,7 @@ import type {
   SoundPreset,
   Timeframe,
 } from '../types/candle';
+import { ThemeSkySwitch } from './ThemeSkySwitch';
 
 export interface SettingsPanelProps {
   settings: AppSettings;
@@ -35,6 +36,8 @@ export interface SettingsPanelProps {
   nowMs: number;
   onChange: (nextSettings: AppSettings) => void;
   onClose: () => void;
+  onMinimizeWidget: () => void;
+  onCloseApp: () => void;
 }
 
 /**
@@ -49,6 +52,8 @@ export function SettingsPanel({
   nowMs,
   onChange,
   onClose,
+  onMinimizeWidget,
+  onCloseApp,
 }: SettingsPanelProps) {
   const [editingKillzoneId, setEditingKillzoneId] = useState<string | null>(null);
   const [isAddingKillzone, setIsAddingKillzone] = useState(false);
@@ -375,41 +380,76 @@ export function SettingsPanel({
         <span className="widget-title" data-tauri-drag-region>
           Candle Alert — Settings
         </span>
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={onClose}
-          title="Back to widget"
-          aria-label="Back to widget"
-        >
-          ✕
-        </button>
+        <div className="widget-actions">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onMinimizeWidget}
+            title="Minimize"
+            aria-label="Minimize window"
+          >
+            –
+          </button>
+          <button
+            type="button"
+            className="icon-btn icon-btn--close"
+            onClick={onCloseApp}
+            title="Close app"
+            aria-label="Close app"
+          >
+            ✕
+          </button>
+        </div>
       </div>
 
       <div className="settings-scroll">
+        <div className="settings-nav-row">
+          <button
+            type="button"
+            className="settings-back-btn"
+            onClick={onClose}
+            title="Back to widget"
+            aria-label="Back to widget"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="back-icon-svg"
+              aria-hidden="true"
+            >
+              <path d="M19 12H5" />
+              <path d="M12 19l-7-7 7-7" />
+            </svg>
+            <span>Back to Widget</span>
+          </button>
+        </div>
+
         <section className="settings-section">
           <div className="section-header-row">
             <h2 className="section-title">General &amp; Appearance</h2>
           </div>
-          <div className="theme-toggle-row" role="group" aria-label="Theme mode">
-            <button
-              type="button"
-              className={`pill-btn ${settings.theme === 'dark' ? 'pill-btn--active' : ''}`}
-              aria-pressed={settings.theme === 'dark'}
-              onClick={() => onChange({ ...settings, theme: 'dark' })}
-            >
-              ☾ Dark
-            </button>
-            <button
-              type="button"
-              className={`pill-btn ${settings.theme === 'light' ? 'pill-btn--active' : ''}`}
-              aria-pressed={settings.theme === 'light'}
-              onClick={() => onChange({ ...settings, theme: 'light' })}
-            >
-              ☀ Light
-            </button>
-          </div>
           <div className="switch-group-list">
+            <div className="setting-switch-row">
+              <div className="setting-row-copy">
+                <span className="setting-row-label">Appearance</span>
+                <span className="setting-row-hint">
+                  {settings.theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
+                </span>
+              </div>
+              <ThemeSkySwitch
+                theme={settings.theme}
+                onToggle={() =>
+                  onChange({
+                    ...settings,
+                    theme: settings.theme === 'dark' ? 'light' : 'dark',
+                  })
+                }
+              />
+            </div>
             <div className="setting-switch-row">
               <div className="setting-row-copy">
                 <span className="setting-row-label">New York Clock</span>

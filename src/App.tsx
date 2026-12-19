@@ -284,6 +284,8 @@ export function App() {
           nowMs={snapshot.nowMs}
           onChange={applySettings}
           onClose={() => setShowSettings(false)}
+          onMinimizeWidget={minimizeWindow}
+          onCloseApp={exitApp}
         />
       ) : (
         <CandleWidget
