@@ -67,12 +67,15 @@ Example `config.json`:
 {
   "settings": {
     "timeframes": {
+      "M1": { "enabled": false, "preAlertEnabled": false, "preAlertSeconds": 5 },
       "M5": { "enabled": true, "preAlertEnabled": false, "preAlertSeconds": 10 },
       "M15": { "enabled": true, "preAlertEnabled": false, "preAlertSeconds": 30 },
-      "H1": { "enabled": true, "preAlertEnabled": false, "preAlertSeconds": 60 }
+      "H1": { "enabled": true, "preAlertEnabled": false, "preAlertSeconds": 60 },
+      "H4": { "enabled": false, "preAlertEnabled": false, "preAlertSeconds": 120 }
     },
     "soundEnabled": true,
     "volume": 0.7,
+    "soundPreset": "chime",
     "alwaysOnTop": true,
     "startWithSystem": false,
     "debugMode": false,
@@ -80,7 +83,18 @@ Example `config.json`:
     "theme": "dark",
     "showNyClock": true,
     "showKillzones": true,
-    "showMacros": true
+    "showMacros": true,
+    "weekendMode": true,
+    "killzones": [
+      { "id": "london", "name": "London", "startTime": "02:00", "endTime": "05:00", "tone": "london", "enabled": true },
+      { "id": "ny-am", "name": "NY AM", "startTime": "09:30", "endTime": "11:00", "tone": "ny-am", "enabled": true },
+      { "id": "ny-pm", "name": "NY PM", "startTime": "13:30", "endTime": "16:00", "tone": "ny-pm", "enabled": true },
+      { "id": "asia", "name": "Asia", "startTime": "20:00", "endTime": "00:00", "tone": "asia", "enabled": true }
+    ],
+    "macros": [
+      { "id": "ny-am-1", "name": "NY AM Macro 1", "startTime": "09:50", "endTime": "10:10" },
+      { "id": "ny-am-2", "name": "NY AM Macro 2", "startTime": "10:50", "endTime": "11:10" }
+    ]
   },
   "windowPosition": { "x": 1200, "y": 40 }
 }
@@ -96,16 +110,14 @@ All ICT features are pure client-side wall-clock calculations anchored to `Ameri
 
 - **New York Clock (`src/components/NyClockSection.tsx` + `formatNewYorkClock` in `src/lib/candleTime.ts`):**
   - Displays 24h NY time (`HH:MM:SS`) with automatic `EST` / `EDT` badge.
-- **ICT Killzones (`src/components/KillzoneSection.tsx` + `getIctKillzoneStatus` in `src/lib/ictSessions.ts`):**
-  - 4 active windows defined in `ICT_KILLZONES` (`src/constants/candle.ts`):
-    - `Asia`: `20:00–00:00 NY` (blue)
-    - `London`: `02:00–05:00 NY` (green)
-    - `NY AM`: `09:30–11:00 NY` (orange)
-    - `NY PM`: `13:30–16:00 NY` (purple)
-  - Outside these windows, shows `Off Session` + upcoming session name, start time, and countdown (`in HH:MM:SS`).
-- **ICT Macro Windows (`src/components/MacroSection.tsx` + `getIctMacroStatus` in `src/lib/ictSessions.ts`):**
-  - 9 standard ICT algorithmic delivery windows defined in `ICT_MACROS` (`02:33–03:00`, `04:03–04:30`, `08:50–09:10`, `09:50–10:10`, `10:50–11:10`, `11:50–12:10`, `13:10–13:40`, `14:50–15:10`, `15:15–15:45` NY).
+- **Customizable ICT Killzones (`src/components/KillzoneSection.tsx` + `getIctKillzoneStatus` in `src/lib/ictSessions.ts`):**
+  - 4 default sessions in `DEFAULT_KILLZONES` (`London 02:00–05:00`, `NY AM 09:30–11:00`, `NY PM 13:30–16:00`, `Asia 20:00–00:00`), customizable up to `MAX_CUSTOM_KILLZONES` (6) with individual `enabled` switches, 4 accent tones, and overnight midnight-crossing support.
+  - Outside active sessions, shows `Off Session` + upcoming session name, start time, and countdown (`in HH:MM:SS`).
+- **Customizable ICT Macro Windows (`src/components/MacroSection.tsx` + `getIctMacroStatus` in `src/lib/ictSessions.ts`):**
+  - 2 default NY macros in `DEFAULT_MACROS` (`NY AM Macro 1 09:50–10:10`, `NY AM Macro 2 10:50–11:10`), customizable up to `MAX_CUSTOM_MACROS` (5) with 20-char name limit.
   - States: `ACTIVE` (remaining `MM:SS`), `SOON` (≤ 10 minutes before start), and `WAIT` (countdown to next macro).
+- **Weekend Market Closed (`getMarketWeekendStatus` in `src/lib/ictSessions.ts`):**
+  - When `settings.weekendMode` is `true`, detects Friday `17:00 NY` → Sunday `18:00 NY` and displays `WEEKEND / Market Closed` with countdown to Sunday `18:00 NY` open.
 
 ---
 
