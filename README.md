@@ -97,62 +97,12 @@ All ICT clocks, sessions, macros, and weekend rules are anchored to **`America/N
 
 ---
 
-## Publishing a New Release (Maintainer)
+## Code Signing Policy & Privacy
 
-Whenever you finish an update and want GitHub to automatically build and publish new **Windows (`.zip`/`.msi`/`.exe`)** and **Ubuntu (`.deb`/`.AppImage`)** installers:
+- **Code Signing:** Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+- **Team Roles:** Release builds are produced automatically via GitHub Actions and reviewed/approved solely by the repository maintainer ([@binhho1099](https://github.com/binhho1099)).
+- **Privacy Policy:** Candle Alert runs **100% offline** on your local machine. It does not collect, store externally, or transmit any user data, analytics, or telemetry.
 
-1. Update `"version"` in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml` (e.g., `1.1.0`).
-2. Commit and push a matching git tag:
+## License
 
-```bash
-git add -A
-git commit -m "Release v1.1.0"
-git tag v1.1.0
-git push origin main --tags
-```
-
-GitHub Actions (`.github/workflows/release.yml`) will automatically run all frontend & Rust tests, build installers for both Windows and Ubuntu, generate SHA-256 checksums, and publish them to **Releases → Latest** (~5–10 minutes).
-
----
-
-## Development & Build from Source
-
-<details>
-<summary>Click to expand local setup & build commands</summary>
-
-### Prerequisites
-
-- **All platforms:** Node.js **20+** and Rust (`cargo` / `rustc`)
-- **Ubuntu 22.04 / 24.04:**
-  ```bash
-  sudo apt update && sudo apt install -y \
-    libwebkit2gtk-4.1-dev \
-    libgtk-3-dev \
-    libayatana-appindicator3-dev \
-    librsvg2-dev \
-    libssl-dev \
-    pkg-config
-  ```
-- **Windows 10 / 11:** Microsoft C++ Build Tools (*Desktop development with C++*) & WebView2 Runtime.
-
-### Commands
-
-```bash
-# Install frontend dependencies
-npm install
-
-# Run automated timing, ICT session & scheduler tests
-npm test
-cargo test --manifest-path src-tauri/crates/candle-core/Cargo.toml
-
-# Run frontend-only preview in browser (no Rust required)
-npm run dev
-
-# Run desktop app in development mode
-npm run tauri dev
-
-# Build native installers for your current OS
-npm run tauri build
-```
-
-</details>
+This project is open-source and licensed under the [MIT License](LICENSE).
