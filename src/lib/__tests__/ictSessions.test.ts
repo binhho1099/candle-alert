@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import type { IctMacroConfig } from '../../types/candle';
 import {
   formatCompactDuration,
   formatSessionDuration,
   getIctKillzoneStatus,
   getIctMacroStatus,
+  normalizeMacroConfigs,
+  validateMacroDraft,
 } from '../ictSessions';
 
 /**
@@ -64,33 +67,78 @@ describe('ictSessions — New York ICT Killzones', () => {
 });
 
 describe('ictSessions — New York ICT Macro Windows', () => {
-  it('detects active NY AM Macro 2 (09:50-10:10) with remaining MM:SS countdown', () => {
-    // 09:56:15 EST -> 13:45 remaining in NY AM Macro 2, next is NY AM Macro 3 (10:50)
+  it('detects active default NY AM Macro 1 (09:50-10:10) and points to NY AM Macro 2 (10:50)', () => {
+    // 09:56:15 EST -> 13:45 remaining in NY AM Macro 1, next is NY AM Macro 2 (10:50)
     const status = getIctMacroStatus(epoch('2026-12-11T09:56:15-05:00'));
 
-    expect(status.activeMacro?.id).toBe('ny-am-2');
+    expect(status.activeMacro?.id).toBe('ny-am-1');
     expect(formatCompactDuration(status.remainingSeconds ?? 0)).toBe('13:45');
-    expect(status.nextMacro.id).toBe('ny-am-3');
+    expect(status.nextMacro?.id).toBe('ny-am-2');
     expect(status.isImminent).toBe(false);
   });
 
-  it('flags imminent macro when within 10 minutes of starting (EDT)', () => {
-    // 08:44:00 EDT -> 06:00 until NY AM Macro 1 (08:50)
-    const status = getIctMacroStatus(epoch('2026-07-15T08:44:00-04:00'));
+  it('flags imminent default NY AM Macro 1 when within 10 minutes of starting (EDT)', () => {
+    // 09:44:00 EDT -> 06:00 until NY AM Macro 1 (09:50)
+    const status = getIctMacroStatus(epoch('2026-07-15T09:44:00-04:00'));
 
     expect(status.activeMacro).toBeNull();
-    expect(status.nextMacro.id).toBe('ny-am-1');
+    expect(status.nextMacro?.id).toBe('ny-am-1');
     expect(status.isImminent).toBe(true);
-    expect(formatCompactDuration(status.nextStartsInSeconds)).toBe('06:00');
+    expect(formatCompactDuration(status.nextStartsInSeconds ?? 0)).toBe('06:00');
   });
 
-  it('wraps cleanly after NY Close Macro (15:45) to next day London Macro 1 (02:33)', () => {
-    // 16:00:00 EST -> off macro; next is London Macro 1 at 02:33 (10:33:00 away)
+  it('wraps cleanly after default NY AM Macro 2 (11:10) to next day NY AM Macro 1 (09:50)', () => {
+    // 16:00:00 EST -> off macro; next is NY AM Macro 1 at 09:50 (17:50:00 away)
     const status = getIctMacroStatus(epoch('2026-12-11T16:00:00-05:00'));
 
     expect(status.activeMacro).toBeNull();
     expect(status.isImminent).toBe(false);
-    expect(status.nextMacro.id).toBe('london-1');
-    expect(formatSessionDuration(status.nextStartsInSeconds)).toBe('10:33:00');
+    expect(status.nextMacro?.id).toBe('ny-am-1');
+    expect(formatSessionDuration(status.nextStartsInSeconds ?? 0)).toBe('17:50:00');
+  });
+
+  it('supports custom macros, sorts chronologically, and caps at 5 items', () => {
+    const custom: IctMacroConfig[] = [
+      { id: 'c1', name: 'Late PM', startTime: '15:00', endTime: '15:20' },
+      { id: 'c2', name: 'London Open', startTime: '02:33', endTime: '03:00' },
+      { id: 'c3', name: 'NY Open', startTime: '09:50', endTime: '10:10' },
+      { id: 'c4', name: 'NY Lunch', startTime: '11:50', endTime: '12:10' },
+      { id: 'c5', name: 'NY PM', startTime: '13:10', endTime: '13:40' },
+      { id: 'c6', name: 'Ignored 6th', startTime: '16:00', endTime: '16:20' },
+    ];
+
+    const normalized = normalizeMacroConfigs(custom);
+    expect(normalized).toHaveLength(5);
+    expect(normalized.map((m) => m.id)).toEqual(['c2', 'c3', 'c4', 'c5', 'c1']);
+
+    const status = getIctMacroStatus(epoch('2026-12-11T02:40:00-05:00'), custom);
+    expect(status.activeMacro?.id).toBe('c2');
+    expect(status.nextMacro?.id).toBe('c3');
+    expect(formatCompactDuration(status.remainingSeconds ?? 0)).toBe('20:00');
+  });
+
+  it('handles an empty macro list gracefully', () => {
+    const status = getIctMacroStatus(epoch('2026-12-11T10:00:00-05:00'), []);
+    expect(status.activeMacro).toBeNull();
+    expect(status.nextMacro).toBeNull();
+    expect(status.nextStartsInSeconds).toBeNull();
+    expect(status.isImminent).toBe(false);
+  });
+
+  it('validates macro name length and start/end time order', () => {
+    expect(validateMacroDraft({ name: '   ', startTime: '09:50', endTime: '10:10' })).toContain(
+      'required',
+    );
+    expect(
+      validateMacroDraft({
+        name: 'This macro name is definitely longer than twenty chars',
+        startTime: '09:50',
+        endTime: '10:10',
+      }),
+    ).toContain('20');
+    expect(validateMacroDraft({ name: 'Bad Time', startTime: '10:10', endTime: '09:50' })).toContain(
+      'after start',
+    );
+    expect(validateMacroDraft({ name: 'NY AM Macro', startTime: '09:50', endTime: '10:10' })).toBeNull();
   });
 });

@@ -3,20 +3,40 @@ import {
   formatSessionDuration,
   getIctMacroStatus,
 } from '../lib/ictSessions';
+import type { IctMacroConfig } from '../types/candle';
 
 export interface MacroSectionProps {
   nowMs: number;
+  macros: readonly IctMacroConfig[];
 }
 
 /**
- * Framed ICT Macro Window card showing the active 20-30 minute algorithmic window
+ * Framed ICT Macro Window card showing the active custom/default window
  * in New York time (`America/New_York`), or an upcoming countdown with imminent highlight.
  *
- * @param props - Component props `{ nowMs }`.
+ * @param props - Component props `{ nowMs, macros }`.
  */
-export function MacroSection({ nowMs }: MacroSectionProps) {
-  const status = getIctMacroStatus(nowMs);
-  const nextStartLabel = status.nextMacro.windowLabel.split('–')[0];
+export function MacroSection({ nowMs, macros }: MacroSectionProps) {
+  const status = getIctMacroStatus(nowMs, macros);
+
+  if (!status.activeMacro && !status.nextMacro) {
+    return (
+      <section className="widget-card macro-card macro-card--wait" aria-label="ICT Macro Window">
+        <div className="widget-card-header">
+          <span className="widget-card-label">MACRO</span>
+          <span className="macro-badge macro-badge--wait">EMPTY</span>
+        </div>
+        <div className="kz-main-row">
+          <span className="kz-name kz-name--off">No Macros Configured</span>
+        </div>
+        <div className="kz-next-row">
+          <span className="kz-next-label">Add up to 5 NY macros in Settings</span>
+        </div>
+      </section>
+    );
+  }
+
+  const nextStartLabel = status.nextMacro ? status.nextMacro.windowLabel.split('–')[0] : '';
 
   if (status.activeMacro) {
     return (
@@ -36,11 +56,13 @@ export function MacroSection({ nowMs }: MacroSectionProps) {
           </span>
         </div>
 
-        <div className="kz-next-row">
-          <span className="kz-next-label">
-            Next: {status.nextMacro.name} ({nextStartLabel})
-          </span>
-        </div>
+        {status.nextMacro && (
+          <div className="kz-next-row">
+            <span className="kz-next-label">
+              Next: {status.nextMacro.name} ({nextStartLabel})
+            </span>
+          </div>
+        )}
       </section>
     );
   }
@@ -63,12 +85,14 @@ export function MacroSection({ nowMs }: MacroSectionProps) {
         </span>
       </div>
 
-      <div className="kz-next-row">
-        <span className="kz-next-label">
-          Next: {status.nextMacro.name} ({nextStartLabel})
-        </span>
-        <span className="kz-next-eta">in {formatSessionDuration(status.nextStartsInSeconds)}</span>
-      </div>
+      {status.nextMacro && status.nextStartsInSeconds !== null && (
+        <div className="kz-next-row">
+          <span className="kz-next-label">
+            Next: {status.nextMacro.name} ({nextStartLabel})
+          </span>
+          <span className="kz-next-eta">in {formatSessionDuration(status.nextStartsInSeconds)}</span>
+        </div>
+      )}
     </section>
   );
 }

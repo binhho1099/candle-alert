@@ -101,7 +101,7 @@ export function CandleWidget({
       <div className="widget-body">
         {settings.showNyClock && <NyClockSection nowMs={snapshot.nowMs} />}
         {settings.showKillzones && <KillzoneSection nowMs={snapshot.nowMs} />}
-        {settings.showMacros && <MacroSection nowMs={snapshot.nowMs} />}
+        {settings.showMacros && <MacroSection nowMs={snapshot.nowMs} macros={settings.macros} />}
 
         <section className="widget-card candle-card" aria-label="Candle Countdowns">
           <div className="widget-card-header">

@@ -55,6 +55,10 @@
   user-select: none;
 }
 
+input {
+  user-select: text;
+}
+
 html,
 body,
 #root {
@@ -790,4 +794,307 @@ body,
   padding: 4px 8px;
   font-size: 10px;
   text-align: center;
+}
+
+/* Custom Macro Manager (Settings) */
+.macro-settings-section {
+  gap: 8px;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.macro-settings-section--disabled {
+  border-style: dashed;
+}
+
+.section-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.macro-title-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.macro-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.macro-count-badge {
+  font-family: ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--accent-m5);
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+  padding: 1px 6px;
+  transition: opacity 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.macro-settings-section--disabled .macro-count-badge {
+  opacity: 0.45;
+  color: var(--text-muted);
+  background: transparent;
+  border-color: var(--border-subtle);
+}
+
+.text-action-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 4px;
+  transition: color 120ms ease, background 120ms ease, opacity 140ms ease;
+}
+
+.text-action-btn:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: var(--hover-bg);
+}
+
+.text-action-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Toggle Switch */
+.toggle-switch {
+  position: relative;
+  width: 34px;
+  height: 19px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.toggle-switch:hover {
+  border-color: var(--accent-m5);
+}
+
+.toggle-switch--on {
+  background: var(--accent-m5);
+  border-color: var(--accent-m5);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.32);
+}
+
+.toggle-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;
+}
+
+.toggle-switch--on .toggle-switch-thumb {
+  transform: translateX(15px);
+  background: #ffffff;
+}
+
+.macro-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: opacity 180ms ease, filter 180ms ease;
+}
+
+.macro-settings-section--disabled .macro-section-body {
+  opacity: 0.42;
+  filter: grayscale(0.55);
+  pointer-events: none;
+}
+
+.macro-manage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.macro-empty-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 8px 0;
+  border-radius: 6px;
+  border: 1px dashed var(--border-subtle);
+}
+
+.macro-manage-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-m5);
+  transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
+}
+
+.macro-manage-item:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  border-left-color: var(--accent-m5);
+}
+
+.macro-manage-item--editing {
+  border-color: var(--accent-m5);
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.macro-manage-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.macro-manage-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.macro-manage-time {
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.macro-manage-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.mini-icon-btn {
+  appearance: none;
+  width: 23px;
+  height: 23px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.mini-icon-btn:hover:not(:disabled) {
+  background: var(--hover-bg);
+  border-color: var(--accent-m5);
+  color: var(--text-primary);
+}
+
+.mini-icon-btn--danger:hover:not(:disabled) {
+  border-color: var(--accent-h1);
+  color: var(--accent-h1);
+}
+
+.mini-icon-btn:disabled {
+  cursor: not-allowed;
+}
+
+.macro-editor-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px;
+  border-radius: 7px;
+  background: var(--bg-surface);
+  border: 1px solid var(--accent-m5);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.12);
+}
+
+.macro-editor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.macro-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.char-counter {
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.macro-text-input,
+.macro-time-input {
+  width: 100%;
+  padding: 5px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  outline: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.macro-time-input {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+
+.macro-text-input:focus,
+.macro-time-input:focus {
+  border-color: var(--accent-m5);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+}
+
+.macro-time-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.macro-error-text {
+  font-size: 10.5px;
+  color: var(--error-text);
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  border-radius: 5px;
+  padding: 5px 7px;
+}
+
+.macro-editor-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.macro-add-btn {
+  width: 100%;
+  border-style: dashed;
 }

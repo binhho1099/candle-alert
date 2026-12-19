@@ -14,6 +14,13 @@ export interface TimeframeSettings {
   preAlertSeconds: number;
 }
 
+export interface IctMacroConfig {
+  id: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+}
+
 export interface AppSettings {
   timeframes: Record<Timeframe, TimeframeSettings>;
   soundEnabled: boolean;
@@ -27,6 +34,7 @@ export interface AppSettings {
   showNyClock: boolean;
   showKillzones: boolean;
   showMacros: boolean;
+  macros: IctMacroConfig[];
 }
 
 export interface NewYorkClockInfo {
@@ -62,8 +70,8 @@ export interface IctMacroDefinition {
 export interface IctMacroStatus {
   activeMacro: IctMacroDefinition | null;
   remainingSeconds: number | null;
-  nextMacro: IctMacroDefinition;
-  nextStartsInSeconds: number;
+  nextMacro: IctMacroDefinition | null;
+  nextStartsInSeconds: number | null;
   isImminent: boolean;
 }
 

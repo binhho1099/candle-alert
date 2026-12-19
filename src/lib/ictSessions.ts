@@ -1,10 +1,17 @@
 import {
+  DEFAULT_MACROS,
   ICT_KILLZONES,
-  ICT_MACROS,
   MACRO_IMMINENT_SECONDS,
+  MACRO_NAME_MAX_LENGTH,
+  MAX_CUSTOM_MACROS,
   NY_TIMEZONE,
 } from '../constants/candle';
-import type { IctKillzoneStatus, IctMacroStatus } from '../types/candle';
+import type {
+  IctKillzoneStatus,
+  IctMacroConfig,
+  IctMacroDefinition,
+  IctMacroStatus,
+} from '../types/candle';
 
 /**
  * Extracts the current seconds elapsed since local midnight (`0..86399`)
@@ -90,24 +97,124 @@ export function formatSessionDuration(totalSeconds: number): string {
 }
 
 /**
- * Evaluates whether an ICT Macro window is currently active in New York time (`America/New_York`),
- * how much time remains, and when the next Macro begins (flagging `isImminent` within 10 minutes).
+ * Parses a 24-hour `HH:MM` time string into total minutes since midnight (`0..1439`).
+ * Returns `null` if the string does not match a valid 24-hour clock time.
+ *
+ * @param timeText - Time string in `HH:MM` format (e.g. `"09:50"`).
+ */
+export function parseTimeToMinutes(timeText: string): number | null {
+  const match = /^(\d{2}):(\d{2})$/.exec(timeText.trim());
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+    return null;
+  }
+  return hours * 60 + minutes;
+}
+
+/**
+ * Validates a user-edited macro draft before saving.
+ * Returns a human-readable error message, or `null` when valid.
+ *
+ * @param draft - Candidate macro `{ name, startTime, endTime }`.
+ */
+export function validateMacroDraft(draft: {
+  name: string;
+  startTime: string;
+  endTime: string;
+}): string | null {
+  const trimmedName = draft.name.trim();
+  if (trimmedName.length === 0) {
+    return 'Macro name is required.';
+  }
+  if (trimmedName.length > MACRO_NAME_MAX_LENGTH) {
+    return `Name must be at most ${MACRO_NAME_MAX_LENGTH} characters.`;
+  }
+
+  const startMinutes = parseTimeToMinutes(draft.startTime);
+  const endMinutes = parseTimeToMinutes(draft.endTime);
+  if (startMinutes === null || endMinutes === null) {
+    return 'Enter valid start and end times (HH:MM).';
+  }
+  if (endMinutes <= startMinutes) {
+    return 'End time must be after start time.';
+  }
+
+  return null;
+}
+
+/**
+ * Normalizes, caps (at `MAX_CUSTOM_MACROS`), and chronologically sorts user macro configs
+ * into runtime `IctMacroDefinition` entries.
+ *
+ * @param configs - Configured macro items from AppSettings.
+ */
+export function normalizeMacroConfigs(
+  configs: readonly IctMacroConfig[],
+): IctMacroDefinition[] {
+  const normalized: IctMacroDefinition[] = [];
+
+  for (const cfg of configs) {
+    if (normalized.length >= MAX_CUSTOM_MACROS) break;
+    const trimmedName = cfg.name.trim().slice(0, MACRO_NAME_MAX_LENGTH);
+    const startMinutes = parseTimeToMinutes(cfg.startTime);
+    const endMinutes = parseTimeToMinutes(cfg.endTime);
+
+    if (!trimmedName || startMinutes === null || endMinutes === null || endMinutes <= startMinutes) {
+      continue;
+    }
+
+    normalized.push({
+      id: cfg.id,
+      name: trimmedName,
+      windowLabel: `${cfg.startTime.trim()}–${cfg.endTime.trim()}`,
+      startMinutes,
+      endMinutes,
+    });
+  }
+
+  normalized.sort((a, b) => a.startMinutes - b.startMinutes || a.endMinutes - b.endMinutes);
+  return normalized;
+}
+
+/**
+ * Evaluates whether a configured ICT Macro window is currently active in New York time
+ * (`America/New_York`), how much time remains, and when the next Macro begins
+ * (flagging `isImminent` within 10 minutes).
  *
  * @param epochMs - Current epoch timestamp in milliseconds.
+ * @param macros - Optional custom macro list; defaults to `DEFAULT_MACROS`.
  */
-export function getIctMacroStatus(epochMs: number): IctMacroStatus {
+export function getIctMacroStatus(
+  epochMs: number,
+  macros: readonly IctMacroConfig[] = DEFAULT_MACROS,
+): IctMacroStatus {
+  const activeList = normalizeMacroConfigs(macros);
+  if (activeList.length === 0) {
+    return {
+      activeMacro: null,
+      remainingSeconds: null,
+      nextMacro: null,
+      nextStartsInSeconds: null,
+      isImminent: false,
+    };
+  }
+
   const secondsInDay = 24 * 3600;
   const nowSec = getNewYorkSecondsOfDay(epochMs);
 
-  for (let i = 0; i < ICT_MACROS.length; i += 1) {
-    const macro = ICT_MACROS[i];
+  for (let i = 0; i < activeList.length; i += 1) {
+    const macro = activeList[i];
     const startSec = macro.startMinutes * 60;
     const endSec = macro.endMinutes * 60;
 
     if (nowSec >= startSec && nowSec < endSec) {
-      const nextMacro = ICT_MACROS[(i + 1) % ICT_MACROS.length];
+      const nextMacro =
+        activeList.find((item) => item.startMinutes * 60 > nowSec) ?? activeList[0];
       const nextStartSec = nextMacro.startMinutes * 60;
-      const nextStartsInSeconds = (nextStartSec - nowSec + secondsInDay) % secondsInDay;
+      const nextStartsInSeconds =
+        nextStartSec > nowSec ? nextStartSec - nowSec : nextStartSec - nowSec + secondsInDay;
 
       return {
         activeMacro: macro,
@@ -119,7 +226,7 @@ export function getIctMacroStatus(epochMs: number): IctMacroStatus {
     }
   }
 
-  const upcoming = ICT_MACROS.find((macro) => macro.startMinutes * 60 > nowSec) ?? ICT_MACROS[0];
+  const upcoming = activeList.find((macro) => macro.startMinutes * 60 > nowSec) ?? activeList[0];
   const upcomingStartSec = upcoming.startMinutes * 60;
   const nextStartsInSeconds = (upcomingStartSec - nowSec + secondsInDay) % secondsInDay;
 

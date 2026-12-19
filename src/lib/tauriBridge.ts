@@ -1,11 +1,18 @@
-import { DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY } from '../constants/candle';
+import {
+  DEFAULT_SETTINGS,
+  MACRO_NAME_MAX_LENGTH,
+  MAX_CUSTOM_MACROS,
+  SETTINGS_STORAGE_KEY,
+} from '../constants/candle';
 import type {
   AppSettings,
   CandleAlertEvent,
   ClockDiagnostics,
+  IctMacroConfig,
   SchedulerSnapshot,
 } from '../types/candle';
 import { getLocalTimeZone } from './candleTime';
+import { parseTimeToMinutes } from './ictSessions';
 
 /**
  * Checks whether the frontend is running inside a Tauri desktop runtime.
@@ -163,7 +170,38 @@ function cloneDefaultSettings(): AppSettings {
       M15: { ...DEFAULT_SETTINGS.timeframes.M15 },
       H1: { ...DEFAULT_SETTINGS.timeframes.H1 },
     },
+    macros: DEFAULT_SETTINGS.macros.map((macro) => ({ ...macro })),
   };
+}
+
+/**
+ * Sanitizes persisted custom macro items, enforcing count, name length, and valid NY times.
+ *
+ * @param items - Raw macro array loaded from persisted settings.
+ */
+function sanitizeMacros(items: unknown): IctMacroConfig[] | null {
+  if (!Array.isArray(items)) return null;
+  const result: IctMacroConfig[] = [];
+
+  for (let i = 0; i < items.length && result.length < MAX_CUSTOM_MACROS; i += 1) {
+    const raw = items[i] as Partial<IctMacroConfig> | null;
+    if (!raw || typeof raw !== 'object') continue;
+    const name = typeof raw.name === 'string' ? raw.name.trim().slice(0, MACRO_NAME_MAX_LENGTH) : '';
+    const startTime = typeof raw.startTime === 'string' ? raw.startTime.trim() : '';
+    const endTime = typeof raw.endTime === 'string' ? raw.endTime.trim() : '';
+    const startMin = parseTimeToMinutes(startTime);
+    const endMin = parseTimeToMinutes(endTime);
+    if (!name || startMin === null || endMin === null || endMin <= startMin) continue;
+
+    result.push({
+      id: typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : `macro-${i + 1}`,
+      name,
+      startTime,
+      endTime,
+    });
+  }
+
+  return result;
 }
 
 /**
@@ -173,6 +211,7 @@ function cloneDefaultSettings(): AppSettings {
  */
 function mergeSettings(partial: Partial<AppSettings>): AppSettings {
   const base = cloneDefaultSettings();
+  const sanitizedMacros = sanitizeMacros(partial.macros);
   return {
     ...base,
     ...partial,
@@ -181,5 +220,6 @@ function mergeSettings(partial: Partial<AppSettings>): AppSettings {
       M15: { ...base.timeframes.M15, ...(partial.timeframes?.M15 ?? {}) },
       H1: { ...base.timeframes.H1, ...(partial.timeframes?.H1 ?? {}) },
     },
+    macros: sanitizedMacros !== null ? sanitizedMacros : base.macros,
   };
 }

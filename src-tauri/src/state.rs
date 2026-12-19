@@ -18,6 +18,32 @@ fn default_true() -> bool {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct IctMacroConfig {
+    pub id: String,
+    pub name: String,
+    pub start_time: String,
+    pub end_time: String,
+}
+
+fn default_macros() -> Vec<IctMacroConfig> {
+    vec![
+        IctMacroConfig {
+            id: "ny-am-1".to_string(),
+            name: "NY AM Macro 1".to_string(),
+            start_time: "09:50".to_string(),
+            end_time: "10:10".to_string(),
+        },
+        IctMacroConfig {
+            id: "ny-am-2".to_string(),
+            name: "NY AM Macro 2".to_string(),
+            start_time: "10:50".to_string(),
+            end_time: "11:10".to_string(),
+        },
+    ]
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct AppSettings {
     pub timeframes: HashMap<Timeframe, TimeframeConfig>,
     pub sound_enabled: bool,
@@ -36,6 +62,8 @@ pub struct AppSettings {
     pub show_killzones: bool,
     #[serde(default = "default_true")]
     pub show_macros: bool,
+    #[serde(default = "default_macros")]
+    pub macros: Vec<IctMacroConfig>,
 }
 
 impl Default for AppSettings {
@@ -54,6 +82,7 @@ impl Default for AppSettings {
             show_ny_clock: true,
             show_killzones: true,
             show_macros: true,
+            macros: default_macros(),
         }
     }
 }
