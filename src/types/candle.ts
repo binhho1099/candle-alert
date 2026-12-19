@@ -1,6 +1,6 @@
-export type Timeframe = 'M5' | 'M15' | 'H1';
+export type Timeframe = 'M1' | 'M5' | 'M15' | 'H1' | 'H4';
 
-export type AlertSeverity = 'M5' | 'M15' | 'H1';
+export type AlertSeverity = Timeframe;
 
 export type AlertKind = 'close' | 'pre-alert';
 
@@ -45,6 +45,7 @@ export interface AppSettings {
   showNyClock: boolean;
   showKillzones: boolean;
   showMacros: boolean;
+  weekendMode: boolean;
   killzones: IctKillzoneConfig[];
   macros: IctMacroConfig[];
 }
@@ -52,6 +53,12 @@ export interface AppSettings {
 export interface NewYorkClockInfo {
   timeText: string;
   zoneAbbr: string;
+}
+
+export interface MarketWeekendStatus {
+  isWeekendClosed: boolean;
+  opensInSeconds: number | null;
+  reopenLabel: string;
 }
 
 export interface IctSessionDefinition {

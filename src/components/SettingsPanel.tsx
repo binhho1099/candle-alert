@@ -409,21 +409,39 @@ export function SettingsPanel({
               ☀ Light
             </button>
           </div>
-          <div className="setting-switch-row">
-            <div className="setting-row-copy">
-              <span className="setting-row-label">New York Clock</span>
-              <span className="setting-row-hint">Auto EST / EDT</span>
+          <div className="switch-group-list">
+            <div className="setting-switch-row">
+              <div className="setting-row-copy">
+                <span className="setting-row-label">New York Clock</span>
+                <span className="setting-row-hint">Auto EST / EDT</span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings.showNyClock}
+                aria-label="Toggle New York Clock"
+                className={`toggle-switch ${settings.showNyClock ? 'toggle-switch--on' : ''}`}
+                onClick={() => onChange({ ...settings, showNyClock: !settings.showNyClock })}
+              >
+                <span className="toggle-switch-thumb" />
+              </button>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.showNyClock}
-              aria-label="Toggle New York Clock"
-              className={`toggle-switch ${settings.showNyClock ? 'toggle-switch--on' : ''}`}
-              onClick={() => onChange({ ...settings, showNyClock: !settings.showNyClock })}
-            >
-              <span className="toggle-switch-thumb" />
-            </button>
+            <div className="setting-switch-row">
+              <div className="setting-row-copy">
+                <span className="setting-row-label">Weekend Market Closed</span>
+                <span className="setting-row-hint">Fri 17:00 – Sun 18:00 NY</span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings.weekendMode}
+                aria-label="Toggle Weekend Market Closed mode"
+                className={`toggle-switch ${settings.weekendMode ? 'toggle-switch--on' : ''}`}
+                onClick={() => onChange({ ...settings, weekendMode: !settings.weekendMode })}
+              >
+                <span className="toggle-switch-thumb" />
+              </button>
+            </div>
           </div>
         </section>
 

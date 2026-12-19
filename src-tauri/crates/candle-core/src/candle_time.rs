@@ -5,29 +5,41 @@ use std::collections::HashMap;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Timeframe {
+    M1,
     M5,
     M15,
     H1,
+    H4,
 }
 
-pub const ALL_TIMEFRAMES: [Timeframe; 3] = [Timeframe::M5, Timeframe::M15, Timeframe::H1];
+pub const ALL_TIMEFRAMES: [Timeframe; 5] = [
+    Timeframe::M1,
+    Timeframe::M5,
+    Timeframe::M15,
+    Timeframe::H1,
+    Timeframe::H4,
+];
 
 impl Timeframe {
     /// Returns the candle period in milliseconds.
     pub fn period_ms(self) -> i64 {
         match self {
+            Timeframe::M1 => 60 * 1000,
             Timeframe::M5 => 5 * 60 * 1000,
             Timeframe::M15 => 15 * 60 * 1000,
             Timeframe::H1 => 60 * 60 * 1000,
+            Timeframe::H4 => 4 * 60 * 60 * 1000,
         }
     }
 
-    /// Returns severity rank (M5 = 1, M15 = 2, H1 = 3).
+    /// Returns severity rank (M1 = 1, M5 = 2, M15 = 3, H1 = 4, H4 = 5).
     pub fn rank(self) -> u8 {
         match self {
-            Timeframe::M5 => 1,
-            Timeframe::M15 => 2,
-            Timeframe::H1 => 3,
+            Timeframe::M1 => 1,
+            Timeframe::M5 => 2,
+            Timeframe::M15 => 3,
+            Timeframe::H1 => 4,
+            Timeframe::H4 => 5,
         }
     }
 }

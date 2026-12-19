@@ -191,7 +191,10 @@ export function App() {
       return;
     }
 
-    let height = 132;
+    const enabledCount = Object.values(settings.timeframes).filter((tf) => tf.enabled).length;
+    const extraTfHeight = Math.max(0, enabledCount - 3) * 22;
+
+    let height = 132 + extraTfHeight;
     if (settings.showNyClock) height += 42;
     if (settings.showKillzones) height += 76;
     if (settings.showMacros) height += 76;
@@ -205,6 +208,7 @@ export function App() {
     settings.showNyClock,
     settings.showKillzones,
     settings.showMacros,
+    settings.timeframes,
   ]);
 
   useEffect(() => {

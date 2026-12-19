@@ -72,12 +72,12 @@ export class CandleScheduler {
 
     const nowMs = this.clock.now();
     this.activeTimeZone = this.detectTimeZone();
-    this.targets = {
-      M5: getNextCandleCloseMs(nowMs, 'M5', this.activeTimeZone),
-      M15: getNextCandleCloseMs(nowMs, 'M15', this.activeTimeZone),
-      H1: getNextCandleCloseMs(nowMs, 'H1', this.activeTimeZone),
-    };
-    this.preAlertFiredFor = { M5: null, M15: null, H1: null };
+    this.targets = {} as Record<Timeframe, number>;
+    this.preAlertFiredFor = {} as Record<Timeframe, number | null>;
+    for (const tf of TIMEFRAMES) {
+      this.targets[tf] = getNextCandleCloseMs(nowMs, tf, this.activeTimeZone);
+      this.preAlertFiredFor[tf] = null;
+    }
   }
 
   /**
@@ -168,7 +168,7 @@ export class CandleScheduler {
           this.targets[tf] = getNextCandleCloseMs(nowMs, tf, this.activeTimeZone);
           this.preAlertFiredFor[tf] = null;
         } else {
-          if (this.settings.timeframes[tf].enabled && !this.settings.paused) {
+          if (this.settings.timeframes[tf]?.enabled && !this.settings.paused) {
             dueCloseTimeframes.push(tf);
             if (targetMs < earliestExpectedCloseMs) {
               earliestExpectedCloseMs = targetMs;
@@ -212,7 +212,7 @@ export class CandleScheduler {
 
       for (const tf of TIMEFRAMES) {
         const tfConfig = this.settings.timeframes[tf];
-        if (!tfConfig.enabled || !tfConfig.preAlertEnabled || tfConfig.preAlertSeconds <= 0) {
+        if (!tfConfig || !tfConfig.enabled || !tfConfig.preAlertEnabled || tfConfig.preAlertSeconds <= 0) {
           continue;
         }
         const targetMs = this.targets[tf];

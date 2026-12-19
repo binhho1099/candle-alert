@@ -26,6 +26,14 @@ impl Default for SchedulerSettings {
     fn default() -> Self {
         let mut timeframes = HashMap::new();
         timeframes.insert(
+            Timeframe::M1,
+            TimeframeConfig {
+                enabled: false,
+                pre_alert_enabled: false,
+                pre_alert_seconds: 5,
+            },
+        );
+        timeframes.insert(
             Timeframe::M5,
             TimeframeConfig {
                 enabled: true,
@@ -47,6 +55,14 @@ impl Default for SchedulerSettings {
                 enabled: true,
                 pre_alert_enabled: false,
                 pre_alert_seconds: 60,
+            },
+        );
+        timeframes.insert(
+            Timeframe::H4,
+            TimeframeConfig {
+                enabled: false,
+                pre_alert_enabled: false,
+                pre_alert_seconds: 120,
             },
         );
         Self {

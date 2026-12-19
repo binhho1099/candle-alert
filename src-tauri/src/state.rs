@@ -111,6 +111,8 @@ pub struct AppSettings {
     pub show_killzones: bool,
     #[serde(default = "default_true")]
     pub show_macros: bool,
+    #[serde(default = "default_true")]
+    pub weekend_mode: bool,
     #[serde(default = "default_killzones")]
     pub killzones: Vec<IctKillzoneConfig>,
     #[serde(default = "default_macros")]
@@ -133,6 +135,7 @@ impl Default for AppSettings {
             show_ny_clock: true,
             show_killzones: true,
             show_macros: true,
+            weekend_mode: true,
             killzones: default_killzones(),
             macros: default_macros(),
         }
@@ -141,8 +144,12 @@ impl Default for AppSettings {
 
 impl AppSettings {
     pub fn to_scheduler_settings(&self) -> SchedulerSettings {
+        let mut merged = SchedulerSettings::default().timeframes;
+        for (tf, cfg) in &self.timeframes {
+            merged.insert(*tf, cfg.clone());
+        }
         SchedulerSettings {
-            timeframes: self.timeframes.clone(),
+            timeframes: merged,
             paused: self.paused,
         }
     }

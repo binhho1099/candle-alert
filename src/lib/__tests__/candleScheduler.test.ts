@@ -13,9 +13,11 @@ function buildSettings(override?: Partial<AppSettings>): AppSettings {
   return {
     ...DEFAULT_SETTINGS,
     timeframes: {
+      M1: { ...DEFAULT_SETTINGS.timeframes.M1 },
       M5: { ...DEFAULT_SETTINGS.timeframes.M5 },
       M15: { ...DEFAULT_SETTINGS.timeframes.M15 },
       H1: { ...DEFAULT_SETTINGS.timeframes.H1 },
+      H4: { ...DEFAULT_SETTINGS.timeframes.H4 },
     },
     ...override,
   };

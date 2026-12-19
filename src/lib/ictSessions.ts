@@ -16,7 +16,85 @@ import type {
   IctMacroStatus,
   IctSessionDefinition,
   KillzoneTone,
+  MarketWeekendStatus,
 } from '../types/candle';
+
+/**
+ * Evaluates whether Forex/Futures markets are closed for the weekend in New York time
+ * (`America/New_York`): Friday 17:00 NY through Sunday 18:00 NY (auto EST/EDT).
+ *
+ * @param epochMs - Current epoch timestamp in milliseconds.
+ */
+export function getMarketWeekendStatus(epochMs: number): MarketWeekendStatus {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: NY_TIMEZONE,
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  });
+  const parts = formatter.formatToParts(new Date(epochMs));
+  let weekday = '';
+  let hour = 0;
+  let minute = 0;
+  let second = 0;
+
+  for (const part of parts) {
+    if (part.type === 'weekday') weekday = part.value;
+    else if (part.type === 'hour') hour = Number(part.value);
+    else if (part.type === 'minute') minute = Number(part.value);
+    else if (part.type === 'second') second = Number(part.value);
+  }
+
+  const secondsInDay = 24 * 3600;
+  const nowSec = (hour % 24) * 3600 + minute * 60 + second;
+  const friCloseSec = 17 * 3600;
+  const sunOpenSec = 18 * 3600;
+
+  if (weekday === 'Fri' && nowSec >= friCloseSec) {
+    return {
+      isWeekendClosed: true,
+      opensInSeconds: secondsInDay - nowSec + secondsInDay + sunOpenSec,
+      reopenLabel: 'Sun 18:00 NY',
+    };
+  }
+
+  if (weekday === 'Sat') {
+    return {
+      isWeekendClosed: true,
+      opensInSeconds: secondsInDay - nowSec + sunOpenSec,
+      reopenLabel: 'Sun 18:00 NY',
+    };
+  }
+
+  if (weekday === 'Sun' && nowSec < sunOpenSec) {
+    return {
+      isWeekendClosed: true,
+      opensInSeconds: sunOpenSec - nowSec,
+      reopenLabel: 'Sun 18:00 NY',
+    };
+  }
+
+  return {
+    isWeekendClosed: false,
+    opensInSeconds: null,
+    reopenLabel: 'Sun 18:00 NY',
+  };
+}
+
+/**
+ * Formats a multi-hour or multi-day duration as `Xd HH:MM:SS` when >= 24h, else `HH:MM:SS`.
+ *
+ * @param totalSeconds - Duration in whole seconds.
+ */
+export function formatWeekendDuration(totalSeconds: number): string {
+  const clamped = Math.max(0, Math.floor(totalSeconds));
+  const days = Math.floor(clamped / 86_400);
+  const rem = clamped % 86_400;
+  const hms = formatSessionDuration(rem);
+  return days > 0 ? `${days}d ${hms}` : hms;
+}
 
 /**
  * Extracts the current seconds elapsed since local midnight (`0..86399`)

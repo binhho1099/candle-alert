@@ -114,10 +114,10 @@ export function buildAllBoundaries(
 /**
  * Returns the highest alert severity among a non-empty list of timeframes.
  *
- * @param timeframes - Array of closed timeframes ('M5' | 'M15' | 'H1').
+ * @param timeframes - Array of closed timeframes ('M1' | 'M5' | 'M15' | 'H1' | 'H4').
  */
 export function pickHighestSeverity(timeframes: readonly Timeframe[]): AlertSeverity {
-  let highest: AlertSeverity = 'M5';
+  let highest: AlertSeverity = timeframes[0] ?? 'M1';
   for (const tf of timeframes) {
     if (TIMEFRAME_RANK[tf] > TIMEFRAME_RANK[highest]) {
       highest = tf;
@@ -127,7 +127,7 @@ export function pickHighestSeverity(timeframes: readonly Timeframe[]): AlertSeve
 }
 
 /**
- * Sorts timeframes in canonical ascending order: M5, M15, H1.
+ * Sorts timeframes in canonical ascending order: M1, M5, M15, H1, H4.
  *
  * @param timeframes - Array of timeframe identifiers.
  */
@@ -136,7 +136,7 @@ export function sortTimeframes(timeframes: readonly Timeframe[]): Timeframe[] {
 }
 
 /**
- * Formats remaining milliseconds as MM:SS for the floating widget countdown.
+ * Formats remaining milliseconds as `MM:SS` (or `HH:MM:SS` when >= 1 hour, e.g. for H4).
  * Uses ceiling to whole seconds so "00:01" stays visible until the exact 0ms boundary.
  *
  * @param remainingMs - Remaining duration in milliseconds.
@@ -144,6 +144,12 @@ export function sortTimeframes(timeframes: readonly Timeframe[]): Timeframe[] {
 export function formatCountdown(remainingMs: number): string {
   const clampedMs = Math.max(0, remainingMs);
   const totalSeconds = Math.ceil(clampedMs / 1000);
+  if (totalSeconds >= 3600) {
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  }
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;

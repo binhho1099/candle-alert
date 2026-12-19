@@ -1,18 +1,47 @@
-import { formatSessionDuration, getIctKillzoneStatus } from '../lib/ictSessions';
+import {
+  formatSessionDuration,
+  formatWeekendDuration,
+  getIctKillzoneStatus,
+  getMarketWeekendStatus,
+} from '../lib/ictSessions';
 import type { IctKillzoneConfig } from '../types/candle';
 
 export interface KillzoneSectionProps {
   nowMs: number;
   killzones: readonly IctKillzoneConfig[];
+  weekendMode: boolean;
 }
 
 /**
  * Framed ICT Killzone / Session card showing the active New York session and its remaining
- * duration, or an "Off Session" state with countdown to the upcoming session.
+ * duration, an "Off Session" countdown, or a "Market Closed" weekend state (Fri 17:00 - Sun 18:00 NY).
  *
- * @param props - Component props `{ nowMs, killzones }`.
+ * @param props - Component props `{ nowMs, killzones, weekendMode }`.
  */
-export function KillzoneSection({ nowMs, killzones }: KillzoneSectionProps) {
+export function KillzoneSection({ nowMs, killzones, weekendMode }: KillzoneSectionProps) {
+  const weekend = weekendMode ? getMarketWeekendStatus(nowMs) : null;
+  if (weekend && weekend.isWeekendClosed) {
+    return (
+      <section className="widget-card killzone-card killzone-card--off" aria-label="ICT Killzone Status">
+        <div className="widget-card-header">
+          <span className="widget-card-label">KILLZONE</span>
+          <span className="kz-badge kz-badge--weekend">WEEKEND</span>
+        </div>
+
+        <div className="kz-main-row">
+          <span className="kz-name kz-name--off">Market Closed</span>
+        </div>
+
+        {weekend.opensInSeconds !== null && (
+          <div className="kz-next-row">
+            <span className="kz-next-label">Opens {weekend.reopenLabel}</span>
+            <span className="kz-next-eta">in {formatWeekendDuration(weekend.opensInSeconds)}</span>
+          </div>
+        )}
+      </section>
+    );
+  }
+
   const status = getIctKillzoneStatus(nowMs, killzones);
 
   if (!status.activeSession && !status.nextSession) {

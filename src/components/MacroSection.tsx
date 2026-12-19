@@ -1,22 +1,46 @@
 import {
   formatCompactDuration,
   formatSessionDuration,
+  formatWeekendDuration,
   getIctMacroStatus,
+  getMarketWeekendStatus,
 } from '../lib/ictSessions';
 import type { IctMacroConfig } from '../types/candle';
 
 export interface MacroSectionProps {
   nowMs: number;
   macros: readonly IctMacroConfig[];
+  weekendMode: boolean;
 }
 
 /**
  * Framed ICT Macro Window card showing the active custom/default window
- * in New York time (`America/New_York`), or an upcoming countdown with imminent highlight.
+ * in New York time (`America/New_York`), an upcoming countdown, or a weekend market-closed state.
  *
- * @param props - Component props `{ nowMs, macros }`.
+ * @param props - Component props `{ nowMs, macros, weekendMode }`.
  */
-export function MacroSection({ nowMs, macros }: MacroSectionProps) {
+export function MacroSection({ nowMs, macros, weekendMode }: MacroSectionProps) {
+  const weekend = weekendMode ? getMarketWeekendStatus(nowMs) : null;
+  if (weekend && weekend.isWeekendClosed) {
+    return (
+      <section className="widget-card macro-card macro-card--wait" aria-label="ICT Macro Window">
+        <div className="widget-card-header">
+          <span className="widget-card-label">MACRO</span>
+          <span className="kz-badge kz-badge--weekend">WEEKEND</span>
+        </div>
+        <div className="kz-main-row">
+          <span className="kz-name kz-name--off">Market Closed</span>
+        </div>
+        {weekend.opensInSeconds !== null && (
+          <div className="kz-next-row">
+            <span className="kz-next-label">Opens {weekend.reopenLabel}</span>
+            <span className="kz-next-eta">in {formatWeekendDuration(weekend.opensInSeconds)}</span>
+          </div>
+        )}
+      </section>
+    );
+  }
+
   const status = getIctMacroStatus(nowMs, macros);
 
   if (!status.activeMacro && !status.nextMacro) {

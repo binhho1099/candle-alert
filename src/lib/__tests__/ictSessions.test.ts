@@ -3,8 +3,10 @@ import type { IctKillzoneConfig, IctMacroConfig } from '../../types/candle';
 import {
   formatCompactDuration,
   formatSessionDuration,
+  formatWeekendDuration,
   getIctKillzoneStatus,
   getIctMacroStatus,
+  getMarketWeekendStatus,
   normalizeKillzoneConfigs,
   normalizeMacroConfigs,
   validateKillzoneDraft,
@@ -192,5 +194,33 @@ describe('ictSessions — New York ICT Macro Windows', () => {
       'after start',
     );
     expect(validateMacroDraft({ name: 'NY AM Macro', startTime: '09:50', endTime: '10:10' })).toBeNull();
+  });
+});
+
+describe('ictSessions — NY Weekend Market Closed detection', () => {
+  it('stays open Friday 16:59 NY and closes Friday 17:00 NY with countdown to Sunday 18:00 NY', () => {
+    // 2026-12-11 is a Friday
+    const friOpen = getMarketWeekendStatus(epoch('2026-12-11T16:59:59-05:00'));
+    expect(friOpen.isWeekendClosed).toBe(false);
+    expect(friOpen.opensInSeconds).toBeNull();
+
+    const friClosed = getMarketWeekendStatus(epoch('2026-12-11T17:00:00-05:00'));
+    expect(friClosed.isWeekendClosed).toBe(true);
+    expect(formatWeekendDuration(friClosed.opensInSeconds ?? 0)).toBe('2d 01:00:00');
+  });
+
+  it('reports closed on Saturday and Sunday before 18:00 NY, then reopens at Sunday 18:00 NY', () => {
+    // 2026-12-12 is Saturday, 2026-12-13 is Sunday
+    const satNoon = getMarketWeekendStatus(epoch('2026-12-12T12:00:00-05:00'));
+    expect(satNoon.isWeekendClosed).toBe(true);
+    expect(formatWeekendDuration(satNoon.opensInSeconds ?? 0)).toBe('1d 06:00:00');
+
+    const sunBeforeOpen = getMarketWeekendStatus(epoch('2026-12-13T17:30:00-05:00'));
+    expect(sunBeforeOpen.isWeekendClosed).toBe(true);
+    expect(formatWeekendDuration(sunBeforeOpen.opensInSeconds ?? 0)).toBe('00:30:00');
+
+    const sunOpen = getMarketWeekendStatus(epoch('2026-12-13T18:00:00-05:00'));
+    expect(sunOpen.isWeekendClosed).toBe(false);
+    expect(sunOpen.opensInSeconds).toBeNull();
   });
 });

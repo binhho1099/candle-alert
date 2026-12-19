@@ -169,9 +169,11 @@ function cloneDefaultSettings(): AppSettings {
   return {
     ...DEFAULT_SETTINGS,
     timeframes: {
+      M1: { ...DEFAULT_SETTINGS.timeframes.M1 },
       M5: { ...DEFAULT_SETTINGS.timeframes.M5 },
       M15: { ...DEFAULT_SETTINGS.timeframes.M15 },
       H1: { ...DEFAULT_SETTINGS.timeframes.H1 },
+      H4: { ...DEFAULT_SETTINGS.timeframes.H4 },
     },
     killzones: DEFAULT_SETTINGS.killzones.map((kz) => ({ ...kz })),
     macros: DEFAULT_SETTINGS.macros.map((macro) => ({ ...macro })),
@@ -254,9 +256,11 @@ function mergeSettings(partial: Partial<AppSettings>): AppSettings {
     ...base,
     ...partial,
     timeframes: {
+      M1: { ...base.timeframes.M1, ...(partial.timeframes?.M1 ?? {}) },
       M5: { ...base.timeframes.M5, ...(partial.timeframes?.M5 ?? {}) },
       M15: { ...base.timeframes.M15, ...(partial.timeframes?.M15 ?? {}) },
       H1: { ...base.timeframes.H1, ...(partial.timeframes?.H1 ?? {}) },
+      H4: { ...base.timeframes.H4, ...(partial.timeframes?.H4 ?? {}) },
     },
     killzones: sanitizedKillzones !== null ? sanitizedKillzones : base.killzones,
     macros: sanitizedMacros !== null ? sanitizedMacros : base.macros,

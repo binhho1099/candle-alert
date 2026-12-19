@@ -141,6 +141,27 @@ describe('candleTime — core M5 / M15 / H1 boundaries (Asia/Ho_Chi_Minh)', () =
     expect(pickHighestSeverity(['M5', 'M15', 'H1'])).toBe('H1');
   });
 
+  it('calculates M1 and H4 boundaries and formats >= 1h countdown as HH:MM:SS', () => {
+    const now = epoch('2026-12-11T11:23:41+07:00');
+    expect(
+      formatWallClock(getNextCandleCloseMs(now, 'M1', tz), { timeZone: tz, withMillis: true }),
+    ).toBe('11:24:00.000');
+
+    expect(
+      formatWallClock(getNextCandleCloseMs(now, 'H4', tz), { timeZone: tz, withMillis: true }),
+    ).toBe('12:00:00.000');
+
+    expect(
+      formatWallClock(getNextCandleCloseMs(epoch('2026-12-11T12:00:00+07:00'), 'H4', tz), {
+        timeZone: tz,
+        withMillis: true,
+      }),
+    ).toBe('16:00:00.000');
+
+    expect(formatCountdown(3 * 3_600_000 + 15 * 60_000 + 5_000)).toBe('03:15:05');
+    expect(pickHighestSeverity(['M1', 'M5', 'H1', 'H4'])).toBe('H4');
+  });
+
   it('formats New York clock accurately across EST and EDT (DST)', () => {
     // Winter (EST, UTC-5): 2026-12-11 21:30:15 +07:00 => 09:30:15 EST
     const winter = formatNewYorkClock(epoch('2026-12-11T21:30:15+07:00'));

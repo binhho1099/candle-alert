@@ -8,18 +8,22 @@ import type {
   Timeframe,
 } from '../types/candle';
 
-export const TIMEFRAMES: readonly Timeframe[] = ['M5', 'M15', 'H1'];
+export const TIMEFRAMES: readonly Timeframe[] = ['M1', 'M5', 'M15', 'H1', 'H4'];
 
 export const TIMEFRAME_PERIOD_MS: Readonly<Record<Timeframe, number>> = {
+  M1: 60 * 1000,
   M5: 5 * 60 * 1000,
   M15: 15 * 60 * 1000,
   H1: 60 * 60 * 1000,
+  H4: 4 * 60 * 60 * 1000,
 };
 
 export const TIMEFRAME_RANK: Readonly<Record<Timeframe, number>> = {
-  M5: 1,
-  M15: 2,
-  H1: 3,
+  M1: 1,
+  M5: 2,
+  M15: 3,
+  H1: 4,
+  H4: 5,
 };
 
 export const MAX_CUSTOM_KILLZONES = 6;
@@ -89,9 +93,11 @@ export const DEFAULT_MACROS: readonly IctMacroConfig[] = [
 
 export const DEFAULT_SETTINGS: AppSettings = {
   timeframes: {
+    M1: { enabled: false, preAlertEnabled: false, preAlertSeconds: 5 },
     M5: { enabled: true, preAlertEnabled: false, preAlertSeconds: 10 },
     M15: { enabled: true, preAlertEnabled: false, preAlertSeconds: 30 },
     H1: { enabled: true, preAlertEnabled: false, preAlertSeconds: 60 },
+    H4: { enabled: false, preAlertEnabled: false, preAlertSeconds: 120 },
   },
   soundEnabled: true,
   volume: 0.7,
@@ -104,6 +110,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showNyClock: true,
   showKillzones: true,
   showMacros: true,
+  weekendMode: true,
   killzones: DEFAULT_KILLZONES.map((kz) => ({ ...kz })),
   macros: DEFAULT_MACROS.map((macro) => ({ ...macro })),
 };
@@ -125,9 +132,11 @@ export const SCHEDULER_MAX_STEP_MS = 250;
 export const UI_TICK_INTERVAL_MS = 200;
 
 export const ALERT_DISPLAY_DURATION_MS: Readonly<Record<AlertSeverity, number>> = {
+  M1: 5_000,
   M5: 6_500,
   M15: 7_500,
   H1: 9_000,
+  H4: 10_500,
 };
 
 export const ALERT_ALARM_REPEATS = 4;
