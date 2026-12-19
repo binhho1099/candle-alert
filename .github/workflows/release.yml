@@ -70,11 +70,12 @@ jobs:
           releaseName: "Candle Alert v__VERSION__"
           releaseBody: |
             ## Direct Downloads
-            - **Windows:** [Candle-Alert-Windows-Setup.exe](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.exe)
+            - **Windows (Recommended — Installer ZIP):** [Candle-Alert-Windows-Setup.zip](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.zip)
+            - **Windows (Portable ZIP — No Install):** [Candle-Alert-Windows-Portable.zip](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Portable.zip)
             - **Ubuntu / Debian:** [Candle-Alert-Ubuntu.deb](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Ubuntu.deb)
             - **Linux Portable:** [Candle-Alert-Linux.AppImage](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Linux.AppImage)
 
-            > **Windows SmartScreen note:** Since this is an unsigned indie release, Windows may show a SmartScreen prompt on first launch — click **More info → Run anyway**.
+            > **Windows tip (Unsigned open-source app):** Before extracting the `.zip`, right-click it → **Properties** → check **Unblock** → **OK**, then extract and run. If SmartScreen still appears, click **More info → Run anyway**.
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
@@ -89,15 +90,56 @@ jobs:
           APPIMAGE_FILE=$(ls src-tauri/target/release/bundle/appimage/*.AppImage | head -n 1)
           cp "$DEB_FILE" Candle-Alert-Ubuntu.deb
           cp "$APPIMAGE_FILE" Candle-Alert-Linux.AppImage
-          gh release upload "$TAG" Candle-Alert-Ubuntu.deb Candle-Alert-Linux.AppImage --clobber
+          sha256sum Candle-Alert-Ubuntu.deb Candle-Alert-Linux.AppImage > SHA256SUMS-linux.txt
+          gh release upload "$TAG" Candle-Alert-Ubuntu.deb Candle-Alert-Linux.AppImage SHA256SUMS-linux.txt --clobber
 
-      - name: Upload stable-named Windows direct-download asset
+      - name: Upload stable-named Windows direct-download assets
         if: matrix.platform == 'windows-latest'
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = "v" + (node -p "require('./package.json').version").Trim()
+          $msi = Get-ChildItem "src-tauri/target/release/bundle/msi/*.msi" | Select-Object -First 1
           $exe = Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          $portableExe = "src-tauri/target/release/candle-alert.exe"
+
+          $installNote = @"
+          Candle Alert for Windows ($tag)
+          ===============================
+
+          1. Recommended: Before extracting the .zip file, right-click the .zip -> Properties -> check "Unblock" -> OK.
+          2. Extract all files to a folder.
+          3. Run Candle-Alert-Setup.msi (installer) or candle-alert.exe (portable).
+          4. If Windows SmartScreen appears because this is an unsigned open-source app, click "More info" -> "Run anyway".
+          "@
+
+          New-Item -ItemType Directory -Force -Path "win-setup-pkg" | Out-Null
+          Copy-Item $msi.FullName "win-setup-pkg/Candle-Alert-Setup.msi"
+          Set-Content -Path "win-setup-pkg/README-INSTALL.txt" -Value $installNote -Encoding UTF8
+          Compress-Archive -Path "win-setup-pkg/*" -DestinationPath "Candle-Alert-Windows-Setup.zip" -Force
+
+          New-Item -ItemType Directory -Force -Path "win-portable-pkg" | Out-Null
+          Copy-Item $portableExe "win-portable-pkg/candle-alert.exe"
+          Set-Content -Path "win-portable-pkg/README-INSTALL.txt" -Value $installNote -Encoding UTF8
+          Compress-Archive -Path "win-portable-pkg/*" -DestinationPath "Candle-Alert-Windows-Portable.zip" -Force
+
           Copy-Item $exe.FullName "Candle-Alert-Windows-Setup.exe"
-          gh release upload $tag "Candle-Alert-Windows-Setup.exe" --clobber
+
+          $files = @(
+            "Candle-Alert-Windows-Setup.zip",
+            "Candle-Alert-Windows-Portable.zip",
+            "Candle-Alert-Windows-Setup.exe"
+          )
+          $checksums = foreach ($file in $files) {
+            $hash = (Get-FileHash -Path $file -Algorithm SHA256).Hash.ToLower()
+            "$hash  $file"
+          }
+          Set-Content -Path "SHA256SUMS-windows.txt" -Value $checksums -Encoding UTF8
+
+          gh release upload $tag `
+            "Candle-Alert-Windows-Setup.zip" `
+            "Candle-Alert-Windows-Portable.zip" `
+            "Candle-Alert-Windows-Setup.exe" `
+            "SHA256SUMS-windows.txt" `
+            --clobber

@@ -113,10 +113,13 @@ All ICT features are pure client-side wall-clock calculations anchored to `Ameri
 
 - Triggered on `v*` tag push (or manual `workflow_dispatch`).
 - Runs `npm test` and `cargo test` before building on `ubuntu-22.04` and `windows-latest`.
-- Uses `tauri-apps/tauri-action@v0` to publish versioned installers, then uploads stable-named 1-click download assets via `gh release upload --clobber`:
-  - `Candle-Alert-Windows-Setup.exe`
+- Uses `tauri-apps/tauri-action@v0` to publish versioned installers, then uploads stable-named 1-click download assets & SHA-256 checksums via `gh release upload --clobber`:
+  - `Candle-Alert-Windows-Setup.zip` (WiX `.msi` installer + install guide — avoids raw `.exe` browser download blocks)
+  - `Candle-Alert-Windows-Portable.zip` (standalone `candle-alert.exe` — no installer required)
+  - `Candle-Alert-Windows-Setup.exe` (NSIS `.exe` kept for backward compatibility)
   - `Candle-Alert-Ubuntu.deb`
   - `Candle-Alert-Linux.AppImage`
+  - `SHA256SUMS-windows.txt` & `SHA256SUMS-linux.txt`
 - `README.md` links directly to `.../releases/latest/download/<stable-name>` so download links never need manual updates.
 
 ---

@@ -1,7 +1,7 @@
 [package]
 name = "candle-alert"
 version = "1.0.0"
-description = "Lightweight Linux desktop floating candle-close alert widget"
+description = "Lightweight desktop floating candle-close and ICT session alert widget"
 authors = ["Candle Alert"]
 edition = "2021"
 

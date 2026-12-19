@@ -12,7 +12,7 @@
 
 <br />
 
-[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-.exe%20Installer-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.exe)
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-.zip%20Installer-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.zip)
 &nbsp;
 [![Download for Ubuntu](https://img.shields.io/badge/Download%20for%20Ubuntu-.deb%20Package-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Ubuntu.deb)
 &nbsp;
@@ -28,13 +28,17 @@ Click your operating system below to **start downloading the latest version imme
 
 | Operating System | Direct Download (1-Click) | How to Install |
 | --- | --- | --- |
-| **Windows 10 / 11** | **[Candle-Alert-Windows-Setup.exe](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.exe)** | Double-click to install & launch. |
+| **Windows 10 / 11 (Installer)** | **[Candle-Alert-Windows-Setup.zip](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.zip)** | Extract `.zip` & run `Candle-Alert-Setup.msi`. |
+| **Windows 10 / 11 (Portable)** | **[Candle-Alert-Windows-Portable.zip](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Portable.zip)** | Extract `.zip` & run `candle-alert.exe` (no install). |
 | **Ubuntu / Debian** | **[Candle-Alert-Ubuntu.deb](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Ubuntu.deb)** | `sudo apt install ./Candle-Alert-Ubuntu.deb` |
 | **Linux (Portable)** | **[Candle-Alert-Linux.AppImage](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Linux.AppImage)** | `chmod +x Candle-Alert-Linux.AppImage && ./Candle-Alert-Linux.AppImage` |
 
-Looking for `.msi` or older versions? View **[All Releases & Changelogs](https://github.com/binhho1099/candle-alert/releases)**.
+Looking for direct `.exe`, `.msi`, SHA-256 checksums, or older versions? View **[All Releases & Changelogs](https://github.com/binhho1099/candle-alert/releases)**.
 
-> **Windows SmartScreen note:** Because Candle Alert is an independent open-source app without a paid Code Signing certificate, Windows may show *"Windows protected your PC"* on first run. Click **More info → Run anyway** to proceed.
+> **Windows SmartScreen & Browser note:** Because Candle Alert is an independent open-source app without a paid Code Signing certificate:
+> - **Before extracting (recommended):** Right-click the downloaded `.zip` → **Properties** → check **Unblock** → **OK**, then extract and run.
+> - **If Edge/Chrome warns during download:** Click `...` → **Keep** → **Show more** → **Keep anyway**.
+> - **If Windows shows *"Windows protected your PC"*:** Click **More info → Run anyway** to proceed.
 
 ---
 
