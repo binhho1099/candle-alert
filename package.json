@@ -1,7 +1,7 @@
 {
   "name": "candle-alert",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "description": "Lightweight Ubuntu desktop floating candle-close alert widget for M5, M15, and H1",
   "license": "MIT",
