@@ -71,7 +71,6 @@ jobs:
           releaseBody: |
             ## Direct Downloads
             - **Windows Installer (`.msi` — Recommended):** [Candle-Alert-Windows-Setup.msi](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.msi)
-            - **Windows Portable (`.zip` — No Install):** [Candle-Alert-Windows-Portable.zip](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Portable.zip)
             - **Ubuntu / Debian (`.deb`):** [Candle-Alert-Ubuntu.deb](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Ubuntu.deb)
             - **Linux Portable (`.AppImage`):** [Candle-Alert-Linux.AppImage](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Linux.AppImage)
 
@@ -102,35 +101,12 @@ jobs:
           $tag = "v" + (node -p "require('./package.json').version").Trim()
           $msi = Get-ChildItem "src-tauri/target/release/bundle/msi/*.msi" | Select-Object -First 1
           $exe = Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
-          $portableExe = "src-tauri/target/release/candle-alert.exe"
-
-          $installNote = @"
-          Candle Alert for Windows ($tag)
-          ===============================
-
-          1. Recommended: Before extracting the .zip file, right-click the .zip -> Properties -> check "Unblock" -> OK.
-          2. Extract all files to a folder.
-          3. Run Candle-Alert-Setup.msi (installer) or candle-alert.exe (portable).
-          4. If Windows SmartScreen appears because this is an unsigned open-source app, click "More info" -> "Run anyway".
-          "@
-
-          New-Item -ItemType Directory -Force -Path "win-setup-pkg" | Out-Null
-          Copy-Item $msi.FullName "win-setup-pkg/Candle-Alert-Setup.msi"
-          Set-Content -Path "win-setup-pkg/README-INSTALL.txt" -Value $installNote -Encoding UTF8
-          Compress-Archive -Path "win-setup-pkg/*" -DestinationPath "Candle-Alert-Windows-Setup.zip" -Force
-
-          New-Item -ItemType Directory -Force -Path "win-portable-pkg" | Out-Null
-          Copy-Item $portableExe "win-portable-pkg/candle-alert.exe"
-          Set-Content -Path "win-portable-pkg/README-INSTALL.txt" -Value $installNote -Encoding UTF8
-          Compress-Archive -Path "win-portable-pkg/*" -DestinationPath "Candle-Alert-Windows-Portable.zip" -Force
 
           Copy-Item $msi.FullName "Candle-Alert-Windows-Setup.msi"
           Copy-Item $exe.FullName "Candle-Alert-Windows-Setup.exe"
 
           $files = @(
             "Candle-Alert-Windows-Setup.msi",
-            "Candle-Alert-Windows-Setup.zip",
-            "Candle-Alert-Windows-Portable.zip",
             "Candle-Alert-Windows-Setup.exe"
           )
           $checksums = foreach ($file in $files) {
@@ -141,8 +117,6 @@ jobs:
 
           gh release upload $tag `
             "Candle-Alert-Windows-Setup.msi" `
-            "Candle-Alert-Windows-Setup.zip" `
-            "Candle-Alert-Windows-Portable.zip" `
             "Candle-Alert-Windows-Setup.exe" `
             "SHA256SUMS-windows.txt" `
             --clobber

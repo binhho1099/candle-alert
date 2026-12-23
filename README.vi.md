@@ -45,7 +45,6 @@ Miễn phí, mã nguồn mở. Không cần tài khoản, không đăng nhập s
 | Hệ điều hành | File tải | Cách cài |
 | --- | --- | --- |
 | **Windows 10 / 11** | [Bản cài đặt `.exe`](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.exe) | Mở file và làm theo hướng dẫn. |
-| **Windows (không cần cài)** | [Bản portable `.zip`](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Portable.zip) | Giải nén rồi chạy `candle-alert.exe`. |
 | **Ubuntu / Debian** | [Gói `.deb`](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Ubuntu.deb) | `sudo apt install ./Candle-Alert-Ubuntu.deb` |
 | **Linux khác** | [`.AppImage`](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Linux.AppImage) | `chmod +x Candle-Alert-Linux.AppImage && ./Candle-Alert-Linux.AppImage` |
 

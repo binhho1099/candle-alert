@@ -41,12 +41,11 @@ Free and open source. No account, no broker login, works offline.
 
 | Platform | Direct Download | How to Install |
 | --- | --- | --- |
-| **Windows 10 / 11 (Installer)** | **[Candle-Alert-Windows-Setup.exe](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.exe)** | Double-click `.exe` to install & launch. |
-| **Windows 10 / 11 (Portable)** | **[Candle-Alert-Windows-Portable.zip](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Portable.zip)** | Extract `.zip` & run `candle-alert.exe` (no install). |
+| **Windows 10 / 11** | **[Candle-Alert-Windows-Setup.exe](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.exe)** | Double-click `.exe` to install & launch. |
 | **Ubuntu / Debian** | **[Candle-Alert-Ubuntu.deb](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Ubuntu.deb)** | `sudo apt install ./Candle-Alert-Ubuntu.deb` |
 | **Linux (Portable)** | **[Candle-Alert-Linux.AppImage](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Linux.AppImage)** | `chmod +x Candle-Alert-Linux.AppImage && ./Candle-Alert-Linux.AppImage` |
 
-Looking for `.msi`, zipped installer, SHA-256 checksums, or previous versions? Visit **[All Releases & Changelogs](https://github.com/binhho1099/candle-alert/releases)**.
+Looking for `.msi`, SHA-256 checksums, or previous versions? Visit **[All Releases & Changelogs](https://github.com/binhho1099/candle-alert/releases)**.
 
 > [!NOTE]
 > **Windows warning on first install:** the Windows files are not code-signed yet, so Windows may show *"Windows protected your PC"*. Download only from this page, then click **More info → Run anyway** (or **Keep → Show more → Keep anyway** if the browser asks). You can check your file against `SHA256SUMS-windows.txt` on the release page.
