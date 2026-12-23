@@ -551,7 +551,7 @@ export function SettingsPanel({
         >
           <div className="section-header-row">
             <div className="macro-title-group">
-              <h2 className="section-title">ICT Killzones (NY)</h2>
+              <h2 className="section-title">ICT Killzones</h2>
               <span className="macro-count-badge">
                 {settings.killzones.length}/{MAX_CUSTOM_KILLZONES}
               </span>
@@ -753,7 +753,7 @@ export function SettingsPanel({
         >
           <div className="section-header-row">
             <div className="macro-title-group">
-              <h2 className="section-title">Macro Windows (NY)</h2>
+              <h2 className="section-title">ICT Macros</h2>
               <span className="macro-count-badge">
                 {settings.macros.length}/{MAX_CUSTOM_MACROS}
               </span>

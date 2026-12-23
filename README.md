@@ -123,8 +123,8 @@ Looking for `.msi`, SHA-256 checksums, or previous versions? Visit **[All Releas
 | **Switch Dark / Light mode** | Click the animated **Sun / Moon Sky Switch** on the header or in Settings. |
 | **Open / Return from Settings** | Click the gear icon on the header; click **`← Back to Widget`** to return (`✕` exits the app). |
 | **Enable `M1` or `H4` candles** | **Settings → Candles & Pre-alert** → toggle `M1` / `H4` ON, optionally toggle `Pre` and set seconds. |
-| **Customize Killzones** | **Settings → ICT Killzones (NY)** → toggle individual sessions, click `✎` to edit, `+ Add Killzone` (max 6), or `Reset`. |
-| **Customize Macros** | **Settings → Macro Windows (NY)** → click `✎` to edit, `+ Add Macro` (max 5), or `Reset`. |
+| **Customize Killzones** | **Settings → ICT Killzones** → toggle individual sessions, click `✎` to edit, `+ Add Killzone` (max 6), or `Reset`. |
+| **Customize Macros** | **Settings → ICT Macros** → click `✎` to edit, `+ Add Macro` (max 5), or `Reset`. |
 | **Trade Crypto 24/7 on weekends** | **Settings → General & Appearance** → turn **Weekend Market Closed** OFF. |
 | **Pause alerts temporarily** | **Settings → App & System → Pause alerts**, or right-click the **System Tray icon → Pause Alerts**. |
 | **Dismiss an active alert** | Click directly on the flashing alert banner on the widget. |

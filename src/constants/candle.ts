@@ -189,3 +189,18 @@ export const PRE_ALERT_TONE = {
   durationSec: 0.16,
   gainScale: 0.7,
 } as const;
+
+/** Spare window height (px) absorbing 1–2px card height shifts when a session state changes. */
+export const WIDGET_HEIGHT_SLACK_PX = 4;
+
+/** Window width (px) shared by the widget and Settings views; keep in sync with `tauri.conf.json`. */
+export const WINDOW_WIDTH_PX = 264;
+
+/** Window height (px) of the Settings view. */
+export const SETTINGS_HEIGHT_PX = 560;
+
+/** Remaining time (ms) at which a countdown row starts its closing effect. */
+export const COUNTDOWN_IMMINENT_MS = 15_000;
+
+/** Remaining time (ms) at which the closing effect switches to its final, stronger stage. */
+export const COUNTDOWN_FINAL_MS = 5_000;

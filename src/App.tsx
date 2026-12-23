@@ -5,6 +5,9 @@ import {
   ALERT_DISPLAY_DURATION_MS,
   DEFAULT_SETTINGS,
   PRE_ALERT_DISPLAY_DURATION_MS,
+  SETTINGS_HEIGHT_PX,
+  WIDGET_HEIGHT_SLACK_PX,
+  WINDOW_WIDTH_PX,
 } from './constants/candle';
 import { startAlertAlarm, stopAlertAlarm } from './lib/alertAudio';
 import { CandleScheduler } from './lib/candleScheduler';
@@ -42,6 +45,34 @@ function createInitialSnapshot(): SchedulerSnapshot {
 }
 
 /**
+ * Measures the window height needed to show every widget card without scrolling.
+ * Font metrics differ per OS (e.g. Segoe UI on Windows), so fixed estimates can fall short.
+ *
+ * @param root - The `.app-root` element.
+ * @param width - Target window width in CSS pixels, applied while measuring so text wraps as it will.
+ * @returns Required height in CSS pixels, or 0 when the widget view is not rendered.
+ */
+function measureWidgetHeight(root: HTMLElement, width: number): number {
+  const body = root.querySelector<HTMLElement>('.widget-body');
+  if (!body) return 0;
+
+  // scrollHeight never drops below the visible height, so collapse the body to read its content height.
+  const { flex, overflow } = body.style;
+  const rootWidth = root.style.width;
+  root.style.width = `${width}px`;
+  body.style.flex = '0 0 0px';
+  body.style.overflow = 'hidden';
+  const contentHeight = body.scrollHeight;
+  body.style.flex = flex;
+  body.style.overflow = overflow;
+  root.style.width = rootWidth;
+
+  const bodyTop = body.getBoundingClientRect().top - root.getBoundingClientRect().top;
+  const borderBottom = parseFloat(getComputedStyle(root).borderBottomWidth);
+  return Math.ceil(bodyTop + contentHeight + borderBottom);
+}
+
+/**
  * Root application component coordinating the floating widget, settings panel,
  * alert banner lifecycle, sound playback, and Rust/TS scheduler synchronization.
  */
@@ -59,6 +90,7 @@ export function App() {
     warning: null,
   }));
 
+  const rootRef = useRef<HTMLElement | null>(null);
   const settingsRef = useRef<AppSettings>(settings);
   const alertTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const browserSchedulerRef = useRef<CandleScheduler | null>(null);
@@ -187,7 +219,7 @@ export function App() {
   useEffect(() => {
     if (!isTauriRuntime()) return;
     if (showSettings) {
-      resizeWidgetWindow(288, 560).catch(() => {});
+      resizeWidgetWindow(WINDOW_WIDTH_PX, SETTINGS_HEIGHT_PX).catch(() => {});
       return;
     }
 
@@ -200,8 +232,11 @@ export function App() {
     if (settings.showMacros) height += 76;
     if (settings.debugMode) height += 156;
 
-    const width = settings.debugMode ? 256 : 248;
-    resizeWidgetWindow(width, height).catch(() => {});
+    // Prefer the real content height; the estimate above is only a fallback.
+    const measured = rootRef.current ? measureWidgetHeight(rootRef.current, WINDOW_WIDTH_PX) : 0;
+    if (measured > 0) height = measured + WIDGET_HEIGHT_SLACK_PX;
+
+    resizeWidgetWindow(WINDOW_WIDTH_PX, height).catch(() => {});
   }, [
     showSettings,
     settings.debugMode,
@@ -270,7 +305,7 @@ export function App() {
     : '';
 
   return (
-    <main className={`app-root ${alertRootClass}`} data-theme={settings.theme}>
+    <main ref={rootRef} className={`app-root ${alertRootClass}`} data-theme={settings.theme}>
       {saveError && (
         <div className="error-toast" role="alert">
           {saveError}

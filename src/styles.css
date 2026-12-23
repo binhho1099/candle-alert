@@ -23,6 +23,8 @@
   --error-text: #fecdd3;
   --error-border: rgba(251, 113, 133, 0.5);
   --pulse-glow: rgba(255, 255, 255, 0.22);
+  --scroll-thumb: rgba(148, 163, 184, 0.3);
+  --scroll-thumb-hover: rgba(148, 163, 184, 0.55);
 }
 
 .app-root[data-theme='light'] {
@@ -50,6 +52,8 @@
   --error-text: #9f1239;
   --error-border: rgba(225, 29, 72, 0.35);
   --pulse-glow: rgba(15, 23, 42, 0.16);
+  --scroll-thumb: rgba(15, 23, 42, 0.22);
+  --scroll-thumb-hover: rgba(15, 23, 42, 0.42);
 }
 
 * {
@@ -61,6 +65,32 @@
 
 input {
   user-select: text;
+}
+
+/* Slim themed scrollbars. Do not add `scrollbar-width`/`scrollbar-color`:
+   Chromium (WebView2) ignores these pseudo-elements when either is set. */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: var(--scroll-thumb-hover);
 }
 
 html,
@@ -494,15 +524,25 @@ body,
   color: var(--accent-warn);
 }
 
-.candle-card {
-  flex: 1;
-  justify-content: center;
+/* Countdown list and alert banner share one grid cell; min-height fits the banner when few rows show. */
+.candle-stage {
+  display: grid;
+  min-height: 66px;
+}
+
+.candle-stage > * {
+  grid-area: 1 / 1;
 }
 
 .tf-list {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 3px;
+}
+
+.tf-list--hidden {
+  visibility: hidden;
 }
 
 .tf-row {
@@ -511,12 +551,7 @@ body,
   justify-content: space-between;
   font-variant-numeric: tabular-nums;
   padding: 1px 2px;
-  border-radius: 4px;
-  transition: background 150ms ease;
-}
-
-.tf-row--imminent {
-  background: rgba(245, 158, 11, 0.14);
+  position: relative;
 }
 
 .tf-label {
@@ -550,6 +585,54 @@ body,
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
+}
+
+/* Closing effect: digits glow and pop each second while a thin bar drains. */
+.tf-row--imminent {
+  --closing-color: var(--accent-warn);
+  --closing-scale: 1.1;
+}
+
+.tf-row--final {
+  --closing-color: var(--accent-h1);
+  --closing-scale: 1.22;
+}
+
+.tf-row--imminent .tf-countdown {
+  color: var(--closing-color);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--closing-color) 35%, transparent);
+  transform-origin: right center;
+  animation: countdown-tick 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tf-drain {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: -1px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--closing-color);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--closing-color) 60%, transparent);
+  transform-origin: right center;
+  transition: transform 220ms linear;
+}
+
+@keyframes countdown-tick {
+  0% {
+    transform: scale(var(--closing-scale));
+    text-shadow: 0 0 12px var(--closing-color);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-row--imminent .tf-countdown {
+    animation: none;
+  }
+
+  .tf-drain {
+    transition: none;
+  }
 }
 
 .empty-state {
@@ -1146,6 +1229,16 @@ body,
 .macro-time-input {
   font-family: ui-monospace, monospace;
   font-size: 11px;
+  padding-inline: 4px;
+}
+
+/* Compact picker icon so 12-hour locales still fit "AM/PM"; mid-gray reads on both themes. */
+.macro-time-input::-webkit-calendar-picker-indicator {
+  width: 11px;
+  height: 11px;
+  margin-left: 2px;
+  padding: 0;
+  filter: invert(0.6);
 }
 
 .macro-text-input:focus,

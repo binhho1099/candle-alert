@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react';
-import { TIMEFRAMES } from '../constants/candle';
+import { COUNTDOWN_IMMINENT_MS, TIMEFRAMES } from '../constants/candle';
 import { startNativeDrag } from '../lib/tauriBridge';
 import type { AppSettings, CandleAlertEvent, SchedulerSnapshot } from '../types/candle';
 import { AlertBanner } from './AlertBanner';
@@ -126,19 +126,24 @@ export function CandleWidget({
             {settings.paused && <span className="paused-badge">PAUSED</span>}
           </div>
 
-          {activeAlert ? (
-            <AlertBanner alert={activeAlert} onDismiss={onDismissAlert} />
-          ) : enabledTimeframes.length === 0 ? (
-            <div className="empty-state">No timeframes enabled</div>
-          ) : (
-            <div className="tf-list">
-              {enabledTimeframes.map((tf) => {
-                const boundary = snapshot.boundaries[tf];
-                const isImminent = boundary.remainingMs <= 10_000 && !settings.paused;
-                return <TimeframeRow key={tf} boundary={boundary} isImminent={isImminent} />;
-              })}
-            </div>
-          )}
+          {/* The countdown list stays mounted (hidden) during alerts so the card keeps its size. */}
+          <div className="candle-stage">
+            {enabledTimeframes.length === 0 ? (
+              !activeAlert && <div className="empty-state">No timeframes enabled</div>
+            ) : (
+              <div
+                className={`tf-list ${activeAlert ? 'tf-list--hidden' : ''}`}
+                aria-hidden={activeAlert !== null}
+              >
+                {enabledTimeframes.map((tf) => {
+                  const boundary = snapshot.boundaries[tf];
+                  const isImminent = boundary.remainingMs <= COUNTDOWN_IMMINENT_MS && !settings.paused;
+                  return <TimeframeRow key={tf} boundary={boundary} isImminent={isImminent} />;
+                })}
+              </div>
+            )}
+            {activeAlert && <AlertBanner alert={activeAlert} onDismiss={onDismissAlert} />}
+          </div>
         </section>
 
         {settings.debugMode && (

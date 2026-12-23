@@ -57,7 +57,7 @@ Miễn phí, mã nguồn mở. Không cần tài khoản, không đăng nhập s
 | --- | --- |
 | Di chuyển widget | Kéo thanh tiêu đề. |
 | Bật M1 hoặc H4 | **Settings → Candles & Pre-alert** |
-| Sửa Killzone / Macro | **Settings → ICT Killzones (NY)** hoặc **Macro Windows (NY)** |
+| Sửa Killzone / Macro | **Settings → ICT Killzones** hoặc **ICT Macros** |
 | Trade crypto cuối tuần | Tắt **Weekend Market Closed** trong **Settings → General & Appearance**. |
 | Tạm dừng báo | Chuột phải icon ở khay hệ thống → **Pause Alerts**. |
 | Tắt chuông đang kêu | Bấm vào khung báo trên widget. |

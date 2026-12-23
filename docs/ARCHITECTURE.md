@@ -42,7 +42,7 @@ Defined in `src-tauri/src/lib.rs` and consumed in `src/lib/tauriBridge.ts`.
 | `get_clock_diagnostics` | none | `ClockDiagnostics` | Returns local timestamp, IANA timezone, and OS NTP sync status (`timedatectl` on Linux, `w32tm` on Windows). |
 | `minimize_widget` | none | `void` | Minimizes the `main` window to the OS Dock/Taskbar (scheduler continues running). |
 | `quit_app` | none | `void` | Exits the desktop application cleanly (`app.exit(0)`). |
-| `resize_widget` | `{ width: f64, height: f64 }` | `void` | Resizes the `main` window dynamically based on enabled sections (`showNyClock`, `showKillzones`, `showMacros`, `debugMode`, or Settings `288×560`). |
+| `resize_widget` | `{ width: f64, height: f64 }` | `void` | Resizes the `main` window dynamically based on enabled sections (`showNyClock`, `showKillzones`, `showMacros`, `debugMode`, or Settings `264×560`). Width is always `WINDOW_WIDTH_PX` (`264`). |
 
 ### Events (`listen`)
 
