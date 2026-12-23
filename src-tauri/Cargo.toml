@@ -1,6 +1,6 @@
 [package]
 name = "candle-alert"
-version = "1.1.1"
+version = "1.1.2"
 description = "Lightweight desktop floating candle-close and ICT session alert widget"
 authors = ["Candle Alert"]
 edition = "2021"
