@@ -64,6 +64,7 @@ candle-alert/
 ├── CLAUDE.md                         # Pointer to AGENTS.md for Claude Code
 ├── README.md                         # User-facing overview & install guide
 ├── docs/
+│   ├── images/                       # README icon, screenshots, demo GIF
 │   └── ARCHITECTURE.md               # IPC contracts, persistence, OS quirks, recipes
 ├── .agents/rules/project-rules.md    # Workspace rules for Antigravity / .agents tools
 ├── .github/workflows/release.yml     # CI/CD matrix release (Ubuntu + Windows + 1-click assets)
@@ -91,7 +92,7 @@ candle-alert/
 └── src-tauri/
     ├── tauri.conf.json               # Window config, bundle targets ("all"), icons (.png + .ico)
     ├── capabilities/default.json     # Tauri v2 window/event permissions
-    ├── icons/                        # 32x32.png, 128x128.png, icon.png, icon.ico
+    ├── icons/                        # icon.svg (source), 32x32, 128x128, 128x128@2x, icon.png, icon.ico
     ├── src/
     │   ├── main.rs                   # Binary entrypoint -> candle_alert_lib::run()
     │   ├── lib.rs                    # Tauri commands, system tray, scheduler thread, window events

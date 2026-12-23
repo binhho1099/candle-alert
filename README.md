@@ -1,26 +1,33 @@
 <div align="center">
 
+<img src="docs/images/icon.png" width="96" alt="Candle Alert icon" />
+
 # Candle Alert
 
-### Lightweight Floating Candle-Close & ICT Session Widget for Windows & Ubuntu
+### Never miss a candle close again.
 
-[![Latest Release](https://img.shields.io/github/v/release/binhho1099/candle-alert?style=for-the-badge&color=0284c7&label=Latest%20Version)](https://github.com/binhho1099/candle-alert/releases/latest)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Ubuntu-1e293b?style=for-the-badge)](#download--install)
-[![License](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge)](LICENSE)
+A small widget that floats above your chart, counts down to each candle close and rings when it happens.
 
-**Zero-drift `M1 / M5 / M15 / H1 / H4` candle-close alerts, New York Clock (`EST`/`EDT`), customizable ICT Killzones, customizable ICT Macro Windows, and Weekend Market Closed detection** — 100% offline, ultra-lightweight, zero chart bloat.
+**English** · [Tiếng Việt](README.vi.md)
 
-<br />
-
-[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-.msi%20Installer-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.msi)
+[![Download](https://img.shields.io/badge/Windows-Download-0078D6?style=for-the-badge)](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.exe)
 &nbsp;
-[![Download for Ubuntu](https://img.shields.io/badge/Download%20for%20Ubuntu-.deb%20Package-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Ubuntu.deb)
+[![Download](https://img.shields.io/badge/Ubuntu-Download-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Ubuntu.deb)
 &nbsp;
-[![Download Linux AppImage](https://img.shields.io/badge/Linux%20Portable-.AppImage-334155?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Linux.AppImage)
+[![AppImage](https://img.shields.io/badge/Linux-AppImage-334155?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Linux.AppImage)
+
+Free and open source. No account, no broker login, works offline.
+
+[![Latest Release](https://img.shields.io/github/v/release/binhho1099/candle-alert?color=0284c7&label=version)](https://github.com/binhho1099/candle-alert/releases/latest)
+[![License](https://img.shields.io/badge/license-MIT-10b981)](LICENSE)
+
+<img src="docs/images/demo.gif" width="300" alt="Candle Alert counting down, then alerting when M5, M15 and H1 candles close" />
 
 </div>
 
 ---
+
+![Dark theme, light theme and a candle-close alert](docs/images/screenshots.png)
 
 ## Why Candle Alert?
 
@@ -34,15 +41,15 @@
 
 | Platform | Direct Download | How to Install |
 | --- | --- | --- |
-| **Windows 10 / 11 (Installer)** | **[Candle-Alert-Windows-Setup.msi](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.msi)** | Double-click `.msi` to install & launch. |
+| **Windows 10 / 11 (Installer)** | **[Candle-Alert-Windows-Setup.exe](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Setup.exe)** | Double-click `.exe` to install & launch. |
 | **Windows 10 / 11 (Portable)** | **[Candle-Alert-Windows-Portable.zip](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Windows-Portable.zip)** | Extract `.zip` & run `candle-alert.exe` (no install). |
 | **Ubuntu / Debian** | **[Candle-Alert-Ubuntu.deb](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Ubuntu.deb)** | `sudo apt install ./Candle-Alert-Ubuntu.deb` |
 | **Linux (Portable)** | **[Candle-Alert-Linux.AppImage](https://github.com/binhho1099/candle-alert/releases/latest/download/Candle-Alert-Linux.AppImage)** | `chmod +x Candle-Alert-Linux.AppImage && ./Candle-Alert-Linux.AppImage` |
 
-Looking for `.exe`, zipped installer, SHA-256 checksums, or previous versions? Visit **[All Releases & Changelogs](https://github.com/binhho1099/candle-alert/releases)**.
+Looking for `.msi`, zipped installer, SHA-256 checksums, or previous versions? Visit **[All Releases & Changelogs](https://github.com/binhho1099/candle-alert/releases)**.
 
 > [!NOTE]
-> **Windows SmartScreen:** While SignPath Foundation code signing is being finalized, Windows may show *"Windows protected your PC"* on first install. Click **More info → Run anyway** to proceed (or **Keep → Show more → Keep anyway** if Edge/Chrome prompts on download).
+> **Windows warning on first install:** the Windows files are not code-signed yet, so Windows may show *"Windows protected your PC"*. Download only from this page, then click **More info → Run anyway** (or **Keep → Show more → Keep anyway** if the browser asks). You can check your file against `SHA256SUMS-windows.txt` on the release page.
 
 ---
 
@@ -59,6 +66,7 @@ Looking for `.exe`, zipped installer, SHA-256 checksums, or previous versions? V
 | **`H4`** | Off *(1-click enable)* | Higher-timeframe (HTF) bias | `HH:MM:SS` |
 
 - **Combined Simultaneous Alerts:** Overlapping closes (e.g., `M5 + M15 + H1 + H4`) merge into one alert prioritized by highest timeframe (`H4 > H1 > M15 > M5 > M1`).
+- **H4 Timing:** `H4` closes follow your computer's local time (`00:00`, `04:00`, `08:00`...), which may differ from your broker's chart.
 - **Per-Timeframe Pre-Alerts:** Optional early warning (`1–300s`) before any enabled candle closes.
 - **Built-in Alert Sounds:** Master Sound switch, volume slider, and 4 synthesized Web Audio presets (`Chime (H1)`, `Crystal Bell`, `Double Ping`, `Soft Pulse`) with instant `▶ Test Sound` preview.
 
@@ -76,6 +84,7 @@ Looking for `.exe`, zipped installer, SHA-256 checksums, or previous versions? V
 - **Weekend Market Closed Mode (`Fri 17:00 – Sun 18:00 NY`):**
   - Automatically switches Killzone & Macro cards to **`WEEKEND / Market Closed`** with a countdown to Sunday `18:00 NY` open.
   - Toggle **OFF** in Settings for **24/7 Crypto** trading.
+  - Candle-close alerts keep running on weekends. Use **Pause alerts** to silence them.
 
 <details>
 <summary><strong>View Default ICT Killzone & Macro Schedules (NY Time)</strong></summary>
@@ -125,7 +134,7 @@ Looking for `.exe`, zipped installer, SHA-256 checksums, or previous versions? V
 
 ## Code Signing Policy & Privacy
 
-- **Code Signing:** Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+- **Code Signing:** Release files are **not code-signed yet**. We plan to apply for free open-source signing through [SignPath Foundation](https://signpath.org/).
 - **Team Roles:** Release builds are produced automatically via GitHub Actions and reviewed/approved solely by the repository maintainer ([@binhho1099](https://github.com/binhho1099)).
 - **Privacy Policy:** Candle Alert runs **100% offline** on your local machine. It does not collect, store externally, or transmit any user data, analytics, or telemetry.
 
