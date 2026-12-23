@@ -130,7 +130,7 @@ candle-alert/
 6. **ICT time-based modules & dynamic window sizing:**
    - All ICT times (`NyClockSection`, `KillzoneSection`, `MacroSection`) MUST compute from `America/New_York` (`NY_TIMEZONE`) so EST/EDT DST transitions are automatic.
    - Each ICT feature has its own framed `.widget-card` component and a persisted boolean toggle in `AppSettings` (`showNyClock`, `showKillzones`, `showMacros`).
-   - Whenever adding/removing a visible card in `CandleWidget.tsx`, update the dynamic window height calculation in `src/App.tsx` and the initial height in `src-tauri/tauri.conf.json`.
+   - Whenever adding/removing a visible card in `CandleWidget.tsx`, add its toggle to the dependencies of the resize effect in `src/App.tsx`. The window height is measured from the rendered content (`measureWidgetHeight`); also keep the fallback estimate in that effect and the initial height in `src-tauri/tauri.conf.json` roughly in line.
 7. **Code quality conventions:**
    - Do not use optional chaining for direct function invocation (`callback?.()`); use explicit checks (`if (callback) callback()`).
    - Keep reusable constants in `src/constants/candle.ts` (avoid module top-level data constants inside component/logic files).

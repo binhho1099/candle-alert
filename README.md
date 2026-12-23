@@ -67,6 +67,7 @@ Looking for `.msi`, SHA-256 checksums, or previous versions? Visit **[All Releas
 - **Combined Simultaneous Alerts:** Overlapping closes (e.g., `M5 + M15 + H1 + H4`) merge into one alert prioritized by highest timeframe (`H4 > H1 > M15 > M5 > M1`).
 - **H4 Timing:** `H4` closes follow your computer's local time (`00:00`, `04:00`, `08:00`...), which may differ from your broker's chart.
 - **Per-Timeframe Pre-Alerts:** Optional early warning (`1–300s`) before any enabled candle closes.
+- **Closing Countdown Effect:** In the last 15 seconds the countdown glows and pulses every second while a thin bar drains; the last 5 seconds are stronger.
 - **Built-in Alert Sounds:** Master Sound switch, volume slider, and 4 synthesized Web Audio presets (`Chime (H1)`, `Crystal Bell`, `Double Ping`, `Soft Pulse`) with instant `▶ Test Sound` preview.
 
 ---

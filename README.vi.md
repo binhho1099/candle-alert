@@ -33,6 +33,7 @@ Miễn phí, mã nguồn mở. Không cần tài khoản, không đăng nhập s
 
 - **Báo đóng nến M1, M5, M15, H1, H4.** Nhiều nến đóng cùng lúc thì gộp thành một lần báo.
 - **Báo trước khi nến đóng** từ 1 đến 300 giây, chỉnh riêng cho từng khung.
+- **Hiệu ứng sắp đóng nến:** 15 giây cuối, số đếm ngược phát sáng và nhịp theo từng giây, 5 giây cuối nhịp mạnh hơn.
 - **Giờ New York**, tự đổi theo giờ mùa đông và mùa hè (EST/EDT).
 - **ICT Killzone và Macro:** hiện phiên đang chạy, đếm ngược phiên kế tiếp, tự sửa tên và giờ được.
 - **Luôn nổi trên cửa sổ khác**, có giao diện sáng và tối, 4 kiểu chuông.
